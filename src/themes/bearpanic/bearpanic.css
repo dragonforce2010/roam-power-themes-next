@@ -1,9 +1,8 @@
-/* Styles */
+/* Variables */
+/* h1 - h6 styles */
 .bear-panic {
-  /* Variables */
   --font-size: 16px;
-  --font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif,
-    'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol';
+  --font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol';
   --primary-color: #f9b637;
   --background-color: #111c2a;
   --border-color: #090b10;
@@ -20,8 +19,34 @@
   --line-color: #a0a2b6;
   --active-line-bg: #0d2030;
   --keyword-color: #5393a2;
-  /* pop up page completion */
-  /* CodeMirror */
+  /* h1 - h6 styles */
+  --h1-font-size: 20px;
+  --h1-font-color: #f9b637;
+  --h1-font-weight: 800;
+  --h2-font-size: 20px;
+  --h2-font-color: #f9b637;
+  --h2-font-weight: 800;
+  --h3-font-size: 20px;
+  --h3-font-color: #f9b637;
+  --h3-font-weight: 800;
+  --h4-font-size: 20px;
+  --h4-font-color: #f9b637;
+  --h4-font-weight: 800;
+  --h5-font-size: 20px;
+  --h5-font-color: #f9b637;
+  --h5-font-weight: 800;
+  --h6-font-size: 20px;
+  --h6-font-color: #f9b637;
+  --h6-font-weight: 800;
+  --level1-font-size: 20px;
+  --level1-font-color: #f9b637;
+  --level1-font-weight: 800;
+  --level2-font-size: 18px;
+  --level2-font-color: #37f9bf;
+  --level2-font-weight: 600;
+  --level3-font-size: 16px;
+  --level3-font-color: #11b6d7;
+  --level3-font-weight: 400;
 }
 .bear-panic body {
   background-color: var(--background-color);
@@ -32,9 +57,6 @@
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
-.bear-panic body div {
-  font-size: var(--font-size);
-}
 .bear-panic .roam-body .roam-app .roam-sidebar-container .roam-sidebar-content .log-button {
   padding: 8px 20px;
   font-weight: 900;
@@ -42,13 +64,10 @@
   font-size: var(--font-size);
   color: var(--primary-color);
 }
-.bear-panic .roam-app h1 {
+.bear-panic .roam-body .roam-app h1 {
   color: var(--primary-color) !important;
   font-family: var(--font-family);
   font-weight: bold;
-}
-.bear-panic .roam-app {
-  color: var(--text-color) !important;
 }
 .bear-panic .roam-topbar {
   background-color: var(--background-color);
@@ -65,9 +84,6 @@
   background-color: var(--sidebar-color);
 }
 .bear-panic .roam-body .roam-app .roam-sidebar-container .roam-sidebar-content .starred-pages-wrapper .starred-pages .page {
-  color: var(--primary-color);
-}
-.bear-panic .roam-body .roam-app .roam-sidebar-container .roam-sidebar-content .starred-pages-wrapper .starred-pages .page:hover {
   color: var(--primary-color);
 }
 .bear-panic #right-sidebar {
@@ -145,21 +161,6 @@
 .bear-panic a:hover {
   color: var(--link-color);
 }
-.bear-panic .rm-level2 {
-  color: var(--primary-color);
-  font-weight: 700;
-}
-.bear-panic .rm-level3 {
-  color: var(--primary-color);
-  font-weight: 500;
-}
-.bear-panic code {
-  color: var(--code-color);
-  background: var(--active-line-bg);
-  border: 1px solid var(--gutter-bg);
-  padding: 0.3em 0.4em;
-  border-radius: 3px;
-}
 .bear-panic .CodeMirror {
   background: var(--gutter-bg);
   color: var(--line-color);
@@ -186,4 +187,69 @@
 }
 .bear-panic .roam-article {
   color: var(--primary-color);
+}
+.bear-panic .rm-title-display,
+.bear-panic .rm-title-display span {
+  font-weight: var(--rm-level1-font-weight);
+  font-size: var(--heading-font-size);
+}
+.bear-panic .bear-panic .roam-article h6 {
+  color: var(--h6-font-color);
+  font-weight: var(--h6-font-weight);
+  font-size: var(--h6-font-size);
+}
+.bear-panic .bear-panic .roam-article h5 {
+  color: var(--h5-font-color);
+  font-weight: var(--h5-font-weight);
+  font-size: var(--h5-font-size);
+}
+.bear-panic .bear-panic .roam-article h4 {
+  color: var(--h4-font-color);
+  font-weight: var(--h4-font-weight);
+  font-size: var(--h4-font-size);
+}
+.bear-panic .bear-panic .roam-article h3 {
+  color: var(--h3-font-color);
+  font-weight: var(--h3-font-weight);
+  font-size: var(--h3-font-size);
+}
+.bear-panic .bear-panic .roam-article h2 {
+  color: var(--h2-font-color);
+  font-weight: var(--h2-font-weight);
+  font-size: var(--h2-font-size);
+}
+.bear-panic .bear-panic .roam-article h1 {
+  color: var(--h1-font-color);
+  font-weight: var(--h1-font-weight);
+  font-size: var(--h1-font-size);
+}
+.bear-panic .rm-level6 {
+  font-size: var(--level6-font-size);
+  color: var(--level6-font-color);
+  font-weight: var(--level6-font-weight);
+}
+.bear-panic .rm-level5 {
+  font-size: var(--level5-font-size);
+  color: var(--level5-font-color);
+  font-weight: var(--level5-font-weight);
+}
+.bear-panic .rm-level4 {
+  font-size: var(--level4-font-size);
+  color: var(--level4-font-color);
+  font-weight: var(--level4-font-weight);
+}
+.bear-panic .rm-level3 {
+  font-size: var(--level3-font-size);
+  color: var(--level3-font-color);
+  font-weight: var(--level3-font-weight);
+}
+.bear-panic .rm-level2 {
+  font-size: var(--level2-font-size);
+  color: var(--level2-font-color);
+  font-weight: var(--level2-font-weight);
+}
+.bear-panic .rm-level1 {
+  font-size: var(--level1-font-size);
+  color: var(--level1-font-color);
+  font-weight: var(--level1-font-weight);
 }
