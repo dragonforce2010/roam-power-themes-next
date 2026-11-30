@@ -201,3 +201,10 @@ describe("settings tab", () => {
     expect(all('[role="tablist"] button').map((button) => button.textContent)).toContain("收藏");
   });
 });
+
+describe("ui stylesheet", () => {
+  it("keeps the settings tab readable inside Roam's always-dark settings dialog (seen in Roam)", async () => {
+    const css = (await import("../src/ui/ui.css")).default;
+    expect(css).toMatch(/\.rm-settings \.rpt-ui[\s\S]*--rpt-ui-text: #e1e8ed/);
+  });
+});
