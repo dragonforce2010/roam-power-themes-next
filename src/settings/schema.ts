@@ -7,7 +7,7 @@
 export const APPEARANCES = ["auto", "light", "dark"] as const;
 export type Appearance = (typeof APPEARANCES)[number];
 
-export const LANGUAGES = ["auto", "en", "zh"] as const;
+export const LANGUAGES = ["en", "zh", "auto"] as const;
 export type Language = (typeof LANGUAGES)[number];
 
 export const COEXISTENCE_CHOICES = ["ask", "roam-studio", "power-themes"] as const;
@@ -49,7 +49,7 @@ export const SETTINGS = {
   appearance: { key: KEYS.appearance, defaultValue: "auto", isValid: isOneOf(APPEARANCES) } as Setting<Appearance>,
   favorites: { key: KEYS.favorites, defaultValue: [], isValid: isStringList } as Setting<string[]>,
   recent: { key: KEYS.recent, defaultValue: [], isValid: isStringList } as Setting<string[]>,
-  language: { key: KEYS.language, defaultValue: "auto", isValid: isOneOf(LANGUAGES) } as Setting<Language>,
+  language: { key: KEYS.language, defaultValue: "en", isValid: isOneOf(LANGUAGES) } as Setting<Language>,
   coexistence: { key: KEYS.coexistence, defaultValue: "ask", isValid: isOneOf(COEXISTENCE_CHOICES) } as Setting<CoexistenceChoice>,
   topbarButton: { key: KEYS.topbarButton, defaultValue: true, isValid: isBoolean } as Setting<boolean>,
 };

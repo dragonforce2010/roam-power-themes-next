@@ -4,10 +4,23 @@ export interface CommandPaletteCommand {
   callback: () => void;
 }
 
+export interface PanelConfig {
+  tabTitle: string;
+  settings: {
+    id: string;
+    name: string;
+    description: string;
+    action: { type: "reactComponent"; component: () => unknown };
+  }[];
+}
+
 export interface ExtensionAPI {
   settings: {
     get: (key: string) => unknown;
     set: (key: string, value: unknown) => Promise<void> | void;
+    panel?: {
+      create: (config: PanelConfig) => void;
+    };
   };
   ui?: {
     commandPalette?: {

@@ -1,18 +1,21 @@
-import type { ExtensionAPI, OnloadArgs } from "../src/types";
+import type { ExtensionAPI, OnloadArgs, PanelConfig } from "../src/types";
 
 export interface FakeRoam {
   args: OnloadArgs;
   api: ExtensionAPI;
   stored: Map<string, unknown>;
   commands: Map<string, () => void>;
+  panels: PanelConfig[];
 }
 
 /** A fake Roam extension API that stores settings asynchronously, like Roam does. */
 export function fakeRoam(initial: Record<string, unknown> = {}): FakeRoam {
   const stored = new Map<string, unknown>(Object.entries(initial));
   const commands = new Map<string, () => void>();
+  const panels: PanelConfig[] = [];
   const api: ExtensionAPI = {
     settings: {
+      panel: { create: (config) => void panels.push(config) },
       get: (key) => stored.get(key) ?? null,
       set: (key, value) =>
         Promise.resolve().then(() => {
@@ -27,7 +30,7 @@ export function fakeRoam(initial: Record<string, unknown> = {}): FakeRoam {
       },
     },
   };
-  return { args: { extensionAPI: api }, api, stored, commands };
+  return { args: { extensionAPI: api }, api, stored, commands, panels };
 }
 
 export function resetDom(): void {

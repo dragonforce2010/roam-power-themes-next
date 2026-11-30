@@ -6,11 +6,14 @@ import { registerCommands } from "./commands";
 import { AppearanceController, NEXT_APPEARANCE } from "./core/appearance";
 import { startInstance, stopInstance } from "./core/lifecycle";
 import { SettingsStore } from "./core/settings-store";
-import { removeAllSlots } from "./core/style-slots";
+import { removeAllSlots, setSlot } from "./core/style-slots";
 import { installPublicApi } from "./public-api";
 import { KEYS } from "./settings/schema";
 import { ThemeEngine } from "./themes/engine";
 import type { OnloadArgs } from "./types";
+import { UiController, type Services } from "./ui/context";
+import { mountUi } from "./ui/mount";
+import uiCss from "./ui/ui.css";
 
 export const VERSION = "3.0.0-dev";
 
@@ -37,8 +40,16 @@ function onload({ extensionAPI }: OnloadArgs) {
 
   installPublicApi(VERSION, store, engine, () => appearance.scheme, lifecycle);
 
+  const ui = new UiController();
+  const services: Services = { store, engine, ui, scheme: () => appearance.scheme, modules: [] };
+  setSlot("ui", uiCss);
+  mountUi(services, extensionAPI, lifecycle);
+
   registerCommands(extensionAPI, lifecycle, [
     { label: "Power Themes: Cycle appearance (Auto / Light / Dark)", run: () => store.set("appearance", NEXT_APPEARANCE[store.get("appearance")]) },
+    { label: "Power Themes: Open theme gallery", run: () => ui.show("gallery") },
+    { label: "Power Themes: Customize", run: () => ui.show("customize") },
+    { label: "Power Themes: Import / export", run: () => ui.show("transfer") },
     { label: "Power Themes: Next theme", run: () => stepTheme(store, 1) },
     { label: "Power Themes: Previous theme", run: () => stepTheme(store, -1) },
     { label: "Power Themes: Random theme", run: () => randomTheme(store) },

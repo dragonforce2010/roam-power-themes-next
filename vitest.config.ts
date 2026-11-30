@@ -23,6 +23,7 @@ function cssAsSource(): Plugin {
 
 export default defineConfig({
   plugins: [cssAsSource()],
+  resolve: { alias: { "@blueprintjs/core": resolve(import.meta.dirname, "test/stubs/blueprint.tsx") } },
   esbuild: { jsx: "transform", jsxFactory: "React.createElement", jsxFragment: "React.Fragment" },
   test: {
     environment: "jsdom",

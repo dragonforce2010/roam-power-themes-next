@@ -81,6 +81,7 @@ describe("SettingsStore", () => {
     const store = new SettingsStore(roam.api);
     expect(store.get("appearance")).toBe("auto");
     expect(store.get("topbarButton")).toBe(true);
+    expect(store.get("language")).toBe("en");
     expect(roam.stored.size).toBe(0);
   });
 
@@ -156,5 +157,15 @@ describe("appearance", () => {
     controller.start();
     controller.setActive(false);
     expect(document.documentElement.className).toBe("");
+  });
+});
+
+describe("language", () => {
+  it("defaults to English and follows the browser only when set to auto", async () => {
+    const { resolveLanguage } = await import("../src/core/i18n");
+    expect(resolveLanguage("en", "zh-CN")).toBe("en");
+    expect(resolveLanguage("zh", "en-US")).toBe("zh");
+    expect(resolveLanguage("auto", "zh-CN")).toBe("zh");
+    expect(resolveLanguage("auto", "en-US")).toBe("en");
   });
 });
