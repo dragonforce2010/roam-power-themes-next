@@ -1,0 +1,268 @@
+/*
+ * Roam Power Themes — shared structure.
+ * Maps Roam's DOM onto the --rpt-* tokens. Every rule is scoped to :root.rpt-on,
+ * so removing that class (unload, or yielding to another theme extension) turns
+ * all of it off at once.
+ */
+
+:root.rpt-on.rpt-light { color-scheme: light !important; } /* Roam sets `:root { color-scheme: normal !important }` */
+:root.rpt-on.rpt-dark { color-scheme: dark !important; }
+
+:root.rpt-on {
+  --rpt-font-size: 15px;
+  --rpt-line-height: 1.6;
+  --rpt-radius: 6px;
+  --rpt-hover: color-mix(in srgb, var(--rpt-accent) 10%, transparent);
+  --rpt-soft-border: color-mix(in srgb, var(--rpt-border) 70%, transparent);
+}
+
+/* ---------- canvas ---------- */
+:root.rpt-on body,
+:root.rpt-on .roam-app,
+:root.rpt-on .roam-body,
+:root.rpt-on .roam-main,
+:root.rpt-on .roam-body-main,
+:root.rpt-on .rm-article-wrapper,
+:root.rpt-on .roam-article,
+:root.rpt-on .roam-log-container,
+:root.rpt-on .roam-log-page {
+  background-color: var(--rpt-bg);
+  color: var(--rpt-text);
+}
+:root.rpt-on .roam-log-page { border-color: var(--rpt-soft-border) !important; }
+:root.rpt-on ::selection { background: color-mix(in srgb, var(--rpt-selection) 30%, transparent); }
+:root.rpt-on * { scrollbar-color: color-mix(in srgb, var(--rpt-text-muted) 45%, transparent) transparent; }
+
+/* ---------- top bar ---------- */
+:root.rpt-on .rm-topbar {
+  background-color: var(--rpt-bg-alt);
+  border-bottom: 1px solid var(--rpt-soft-border);
+  box-shadow: none;
+}
+:root.rpt-on .rm-topbar .bp3-button:not(.bp3-intent-primary),
+:root.rpt-on .rm-topbar .bp3-icon,
+:root.rpt-on .rm-topbar [class*="bp3-icon-"]::before { color: var(--rpt-text-muted); }
+:root.rpt-on .rm-topbar .bp3-button:hover { background-color: var(--rpt-hover); }
+:root.rpt-on .rm-find-or-create-wrapper .bp3-input,
+:root.rpt-on #find-or-create-input {
+  background-color: var(--rpt-bg);
+  color: var(--rpt-text);
+  box-shadow: inset 0 0 0 1px var(--rpt-border);
+}
+:root.rpt-on #find-or-create-input::placeholder { color: var(--rpt-text-muted); }
+
+/* ---------- left sidebar ---------- */
+:root.rpt-on .roam-sidebar-container,
+:root.rpt-on .roam-sidebar-content {
+  background-color: var(--rpt-bg-alt) !important;
+  color: var(--rpt-text);
+}
+:root.rpt-on .roam-sidebar-container { border-right: 1px solid var(--rpt-soft-border); }
+:root.rpt-on .roam-sidebar-container .log-button,
+:root.rpt-on .roam-sidebar-container .starred-pages .page,
+:root.rpt-on .roam-sidebar-container .starred-pages a,
+:root.rpt-on .roam-sidebar-container .rm-db-title,
+:root.rpt-on .roam-sidebar-container .bp3-icon { color: var(--rpt-text-muted) !important; }
+:root.rpt-on .roam-sidebar-container .log-button:hover,
+:root.rpt-on .roam-sidebar-container .starred-pages .page:hover {
+  background-color: var(--rpt-hover) !important;
+  color: var(--rpt-text) !important;
+}
+:root.rpt-on .starred-pages-wrapper { border-top-color: var(--rpt-soft-border); }
+
+/* ---------- right sidebar ---------- */
+:root.rpt-on #right-sidebar,
+:root.rpt-on #roam-right-sidebar-content,
+:root.rpt-on #right-sidebar .rm-sidebar-outline,
+:root.rpt-on #right-sidebar .sidebar-content {
+  background-color: var(--rpt-bg-alt);
+  color: var(--rpt-text);
+}
+:root.rpt-on #right-sidebar { border-left: 1px solid var(--rpt-soft-border); }
+:root.rpt-on #right-sidebar .rm-sidebar-outline {
+  border-radius: var(--rpt-radius);
+  background-color: var(--rpt-bg);
+  border: 1px solid var(--rpt-soft-border);
+}
+
+/* ---------- page titles ---------- */
+:root.rpt-on .rm-title-display,
+:root.rpt-on .rm-title-display span,
+:root.rpt-on .rm-ref-page-view-title,
+:root.rpt-on .roam-log-page h1 {
+  color: var(--rpt-title);
+  font-family: var(--rpt-font-heading);
+}
+
+/* ---------- blocks ---------- */
+:root.rpt-on .rm-block-text,
+:root.rpt-on .rm-block__input,
+:root.rpt-on .rm-block-input,
+:root.rpt-on textarea.rm-block-input {
+  color: var(--rpt-text);
+  font-family: var(--rpt-font-body);
+}
+:root.rpt-on .roam-article .rm-level-0 > .roam-block-container > .rm-block-main .rm-block-text:not(.rm-heading-level-1 *):not(.rm-heading-level-2 *):not(.rm-heading-level-3 *),
+:root.rpt-on .roam-article .rm-block-children .rm-block-text {
+  line-height: var(--rpt-line-height);
+}
+:root.rpt-on textarea.rm-block-input { background-color: color-mix(in srgb, var(--rpt-accent) 5%, var(--rpt-bg)); }
+:root.rpt-on .rm-block__input--active,
+:root.rpt-on .block-highlight-blue { background-color: var(--rpt-hover) !important; }
+:root.rpt-on .rm-block-separator { border-color: transparent; }
+:root.rpt-on .rm-heading-level-1 > .rm-block-main .rm-block-text { color: var(--rpt-h1); font-family: var(--rpt-font-heading); }
+:root.rpt-on .rm-heading-level-2 > .rm-block-main .rm-block-text { color: var(--rpt-h2); font-family: var(--rpt-font-heading); }
+:root.rpt-on .rm-heading-level-3 > .rm-block-main .rm-block-text { color: var(--rpt-h3); font-family: var(--rpt-font-heading); }
+
+/* bullets, carets, guide lines */
+:root.rpt-on .rm-bullet__inner { background-color: var(--rpt-bullet); }
+:root.rpt-on .rm-bullet--closed .rm-bullet__inner,
+:root.rpt-on .rm-bullet__inner--user-icon { box-shadow: 0 0 0 4px color-mix(in srgb, var(--rpt-bullet) 25%, transparent); }
+:root.rpt-on .rm-caret,
+:root.rpt-on .block-expand .bp3-icon { color: var(--rpt-text-muted); }
+:root.rpt-on .rm-block-children .rm-multibar { border-color: transparent; }
+:root.rpt-on .rm-block-children .rm-multibar::after,
+:root.rpt-on .rm-multibar { border-left-color: var(--rpt-soft-border) !important; }
+:root.rpt-on .block-border-left { border-color: var(--rpt-soft-border); }
+
+/* ---------- links, tags, refs ---------- */
+:root.rpt-on .rm-page-ref--link,
+:root.rpt-on .rm-page-ref--link span,
+:root.rpt-on .rm-alias--page,
+:root.rpt-on .rm-alias--block,
+:root.rpt-on .rm-alias--external,
+:root.rpt-on .roam-article a,
+:root.rpt-on #right-sidebar a { color: var(--rpt-link); }
+:root.rpt-on .rm-page-ref--link:hover,
+:root.rpt-on .rm-alias:hover { text-decoration: underline; text-underline-offset: 3px; }
+:root.rpt-on .rm-page-ref-brackets { color: var(--rpt-text-muted); opacity: 0.6; }
+:root.rpt-on .rm-page-ref--tag {
+  color: var(--rpt-tag);
+  background-color: var(--rpt-tag-bg);
+  border-radius: 999px;
+  padding: 1px 8px;
+  font-size: 0.88em;
+}
+:root.rpt-on .rm-block-ref {
+  color: var(--rpt-text);
+  border-bottom: 1px solid color-mix(in srgb, var(--rpt-accent) 55%, transparent);
+  background: transparent;
+}
+:root.rpt-on .rm-block-ref:hover { background-color: var(--rpt-hover); }
+:root.rpt-on .rm-block__ref-count,
+:root.rpt-on .block-ref-count-button {
+  color: var(--rpt-text-muted) !important;
+  background-color: var(--rpt-surface) !important;
+  border-radius: 999px;
+}
+
+/* ---------- inline formatting ---------- */
+:root.rpt-on .rm-highlight {
+  background-color: var(--rpt-highlight);
+  color: var(--rpt-highlight-text);
+  border-radius: 3px;
+  padding: 0 2px;
+}
+:root.rpt-on .rm-block-text code,
+:root.rpt-on code {
+  color: var(--rpt-code);
+  background-color: var(--rpt-code-bg);
+  font-family: var(--rpt-font-mono);
+  border: 1px solid var(--rpt-soft-border);
+  border-radius: 4px;
+  padding: 0 4px;
+}
+:root.rpt-on blockquote.rm-bq,
+:root.rpt-on .rm-bq {
+  border-left: 3px solid var(--rpt-quote);
+  background-color: color-mix(in srgb, var(--rpt-quote) 7%, transparent);
+  color: var(--rpt-text);
+  border-radius: 0 var(--rpt-radius) var(--rpt-radius) 0;
+  padding: 6px 12px;
+}
+:root.rpt-on .rm-block-text hr,
+:root.rpt-on .roam-article hr { border-color: var(--rpt-border); }
+
+/* checkboxes */
+:root.rpt-on .check-container .checkmark {
+  background-color: var(--rpt-bg);
+  box-shadow: inset 0 0 0 1.5px var(--rpt-text-muted);
+  border-radius: 4px;
+}
+:root.rpt-on .check-container input:checked ~ .checkmark { background-color: var(--rpt-accent); box-shadow: none; }
+:root.rpt-on .check-container input:checked ~ .checkmark::after { border-color: var(--rpt-on-accent); }
+
+/* code blocks (CodeMirror 6 and 5) */
+:root.rpt-on .rm-code-block,
+:root.rpt-on .cm-editor,
+:root.rpt-on .CodeMirror {
+  background-color: var(--rpt-code-bg) !important;
+  color: var(--rpt-code);
+  border-radius: var(--rpt-radius);
+  border: 1px solid var(--rpt-soft-border);
+  font-family: var(--rpt-font-mono);
+}
+:root.rpt-on .cm-editor .cm-gutters { background-color: transparent; border-right-color: var(--rpt-soft-border); color: var(--rpt-text-muted); }
+:root.rpt-on .cm-editor .cm-activeLine,
+:root.rpt-on .cm-editor .cm-activeLineGutter { background-color: var(--rpt-hover); }
+:root.rpt-on .cm-editor .cm-cursor { border-left-color: var(--rpt-text); }
+
+/* ---------- embeds, references, tables ---------- */
+:root.rpt-on .rm-embed-container {
+  background-color: var(--rpt-surface);
+  border: 1px solid var(--rpt-soft-border);
+  border-radius: var(--rpt-radius);
+}
+:root.rpt-on .rm-reference-main,
+:root.rpt-on .rm-reference-container { color: var(--rpt-text); }
+:root.rpt-on .rm-reference-item,
+:root.rpt-on .rm-ref-page-view {
+  background-color: var(--rpt-surface);
+  border-radius: var(--rpt-radius);
+}
+:root.rpt-on .rm-reference-item { border: 1px solid var(--rpt-soft-border); }
+:root.rpt-on .rm-mentions-search__input,
+:root.rpt-on .rm-reference-main .bp3-input { background: var(--rpt-bg); color: var(--rpt-text); }
+:root.rpt-on .rm-zoom,
+:root.rpt-on .rm-zoom-item { color: var(--rpt-text-muted); background: transparent; }
+:root.rpt-on .roam-table table,
+:root.rpt-on table.bp3-html-table { color: var(--rpt-text); border-color: var(--rpt-border); }
+:root.rpt-on .roam-table th,
+:root.rpt-on .roam-table td,
+:root.rpt-on table.bp3-html-table th,
+:root.rpt-on table.bp3-html-table td { border-color: var(--rpt-soft-border) !important; color: var(--rpt-text); }
+:root.rpt-on .roam-table th,
+:root.rpt-on table.bp3-html-table thead { background-color: var(--rpt-surface); }
+
+/* ---------- popovers, menus, dialogs, autocomplete ---------- */
+:root.rpt-on .bp3-popover .bp3-popover-content,
+:root.rpt-on .bp3-menu,
+:root.rpt-on .bp3-dialog,
+:root.rpt-on .bp3-drawer,
+:root.rpt-on .rm-autocomplete__results,
+:root.rpt-on .bp3-toast {
+  background-color: var(--rpt-surface);
+  color: var(--rpt-text);
+}
+:root.rpt-on .bp3-popover .bp3-popover-arrow-fill { fill: var(--rpt-surface); }
+:root.rpt-on .bp3-dialog-header,
+:root.rpt-on .bp3-drawer-header,
+:root.rpt-on .bp3-dialog-footer { background-color: var(--rpt-surface); color: var(--rpt-text); border-color: var(--rpt-soft-border); }
+:root.rpt-on .bp3-dialog-header .bp3-heading,
+:root.rpt-on .bp3-drawer-header .bp3-heading { color: var(--rpt-text); }
+:root.rpt-on .bp3-menu-item { color: var(--rpt-text); }
+:root.rpt-on .bp3-menu-item:hover,
+:root.rpt-on .bp3-menu-item.bp3-active,
+:root.rpt-on .rm-autocomplete-result:hover,
+:root.rpt-on .dont-unfocus-block.bp3-active { background-color: var(--rpt-hover) !important; color: var(--rpt-text) !important; }
+:root.rpt-on .rm-autocomplete-result { color: var(--rpt-text); }
+:root.rpt-on .bp3-input,
+:root.rpt-on .bp3-html-select select {
+  background-color: var(--rpt-bg);
+  color: var(--rpt-text);
+  box-shadow: inset 0 0 0 1px var(--rpt-border);
+}
+:root.rpt-on .bp3-input:focus { box-shadow: inset 0 0 0 1px var(--rpt-accent), 0 0 0 2px color-mix(in srgb, var(--rpt-accent) 30%, transparent); }
+:root.rpt-on .bp3-button.bp3-intent-primary { background-color: var(--rpt-accent); color: var(--rpt-on-accent); background-image: none; }
+:root.rpt-on .bp3-tag:not(.bp3-minimal) { background-color: var(--rpt-surface); color: var(--rpt-text); }
+:root.rpt-on .bp3-overlay-backdrop { background-color: color-mix(in srgb, var(--rpt-bg) 55%, rgba(0, 0, 0, 0.35)); }

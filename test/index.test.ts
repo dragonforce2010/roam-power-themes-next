@@ -50,3 +50,62 @@ describe("extension lifecycle", () => {
     expect(() => extension.onunload()).not.toThrow();
   });
 });
+
+describe("theme engine through the extension", () => {
+  it("applies the default theme without writing settings", () => {
+    const roam = fakeRoam();
+    extension.onload(roam.args);
+    const root = document.documentElement;
+    expect(root.classList.contains("rpt-on")).toBe(true);
+    expect(root.dataset.rptTheme).toBe("kortex");
+    expect(document.getElementById("rpt-base")?.textContent).toContain(":root.rpt-on");
+    expect(document.getElementById("rpt-theme")?.textContent).toContain("--rpt-bg: light-dark(");
+    expect(document.getElementById("rpt-overrides")).toBeNull();
+    expect(roam.stored.size).toBe(0);
+  });
+
+  it("switches theme from the palette and records it as recent", async () => {
+    const roam = fakeRoam();
+    extension.onload(roam.args);
+    roam.commands.get("Power Themes: Next theme")?.();
+    expect(document.documentElement.dataset.rptTheme).not.toBe("kortex");
+    await Promise.resolve();
+    expect(roam.stored.get("rpt3-recent")).toEqual([roam.stored.get("rpt3-theme")]);
+  });
+
+  it("loads theme fonts only for themes that need them", () => {
+    extension.onload(fakeRoam({ "rpt3-theme": "leyendecker" }).args);
+    expect(document.getElementById("rpt-fonts")?.textContent).toContain("Playfair");
+    extension.onload(fakeRoam({ "rpt3-theme": "kortex" }).args);
+    expect(document.getElementById("rpt-fonts")).toBeNull();
+  });
+
+  it("applies a stored customization and drops an invalid one", () => {
+    extension.onload(fakeRoam({ "rpt3-custom-accent": { light: "#ff0000", dark: "#00ff00" }, "rpt3-custom-font-size": "99" }).args);
+    const css = document.getElementById("rpt-overrides")?.textContent ?? "";
+    expect(css).toContain("--rpt-accent: light-dark(#ff0000, #00ff00)");
+    expect(css).not.toContain("--rpt-font-size");
+  });
+
+  it("removes every slot, class and data attribute on unload", () => {
+    extension.onload(fakeRoam({ "rpt3-theme": "leyendecker", "rpt3-custom-line-height": "loose" }).args);
+    extension.onunload();
+    expect(document.querySelectorAll("style")).toHaveLength(0);
+    expect(document.documentElement.className).toBe("");
+    expect(document.documentElement.dataset.rptTheme).toBeUndefined();
+  });
+});
+
+describe("public api", () => {
+  it("selects themes and appearance, and is removed on unload", () => {
+    extension.onload(fakeRoam().args);
+    const api = window.roamPowerThemes!;
+    expect(api.select("dracula")).toBe(true);
+    expect(api.select("nope")).toBe(false);
+    expect(api.setAppearance("dark")).toBe(true);
+    expect(api.current()).toMatchObject({ theme: "dracula", appearance: "dark", scheme: "dark", active: true });
+    expect(document.documentElement.dataset.rptTheme).toBe("dracula");
+    extension.onunload();
+    expect(window.roamPowerThemes).toBeUndefined();
+  });
+});

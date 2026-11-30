@@ -1,36 +1,47 @@
 /**
  * Roam Power Themes entry point (Roam Depot `{ onload, onunload }` module).
  */
+import { randomTheme, stepTheme } from "./actions";
 import { registerCommands } from "./commands";
 import { AppearanceController, NEXT_APPEARANCE } from "./core/appearance";
 import { startInstance, stopInstance } from "./core/lifecycle";
 import { SettingsStore } from "./core/settings-store";
+import { removeAllSlots } from "./core/style-slots";
+import { installPublicApi } from "./public-api";
 import { KEYS } from "./settings/schema";
+import { ThemeEngine } from "./themes/engine";
 import type { OnloadArgs } from "./types";
 
 export const VERSION = "3.0.0-dev";
 
 function onload({ extensionAPI }: OnloadArgs) {
   const lifecycle = startInstance();
+  lifecycle.track("style slots", removeAllSlots);
   const store = new SettingsStore(extensionAPI);
 
   const appearance = new AppearanceController(() => store.get("appearance"));
   appearance.start();
   lifecycle.track("appearance", () => appearance.stop());
-  appearance.setActive(true);
+
+  const engine = new ThemeEngine(store, appearance);
+  lifecycle.track("theme engine", () => engine.clear());
+  engine.setActive(true);
 
   lifecycle.track(
     "settings listener",
     store.subscribe((key) => {
       if (key === KEYS.appearance) appearance.render();
+      else if (key === KEYS.theme || key.startsWith(KEYS.customPrefix)) engine.render();
     }),
   );
 
+  installPublicApi(VERSION, store, engine, () => appearance.scheme, lifecycle);
+
   registerCommands(extensionAPI, lifecycle, [
-    {
-      label: "Power Themes: Cycle appearance (Auto / Light / Dark)",
-      run: () => store.set("appearance", NEXT_APPEARANCE[store.get("appearance")]),
-    },
+    { label: "Power Themes: Cycle appearance (Auto / Light / Dark)", run: () => store.set("appearance", NEXT_APPEARANCE[store.get("appearance")]) },
+    { label: "Power Themes: Next theme", run: () => stepTheme(store, 1) },
+    { label: "Power Themes: Previous theme", run: () => stepTheme(store, -1) },
+    { label: "Power Themes: Random theme", run: () => randomTheme(store) },
     { label: "Power Themes: About", run: () => console.info(`Roam Power Themes ${VERSION}`) },
   ]);
 }
