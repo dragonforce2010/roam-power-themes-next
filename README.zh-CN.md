@@ -313,6 +313,8 @@ node scripts/dev-server.mjs
 
 然后在 Roam 的开发者控制台执行：`roamAlphaAPI.depot.developer.install({ url: "http://127.0.0.1:8765" })`。
 
+真实 graph 端到端回归：修改 [`scripts/e2e/roam-e2e.mjs`](scripts/e2e/roam-e2e.mjs) 里的 `GRAPH`（请用测试 graph），然后运行 `ego-browser nodejs < scripts/e2e/roam-e2e.mjs`（13 项检查）。
+
 架构决策见 [`docs/adr`](docs/adr)，v3 方案见 [`docs/superpowers/plans`](docs/superpowers/plans)。
 
 ## 致谢

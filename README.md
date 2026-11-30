@@ -313,6 +313,8 @@ node scripts/dev-server.mjs
 
 Then in Roam's developer console: `roamAlphaAPI.depot.developer.install({ url: "http://127.0.0.1:8765" })`.
 
+End-to-end regression in a real (test) graph: edit `GRAPH` in [`scripts/e2e/roam-e2e.mjs`](scripts/e2e/roam-e2e.mjs) and run `ego-browser nodejs < scripts/e2e/roam-e2e.mjs` (13 checks).
+
 Architecture notes live in [`docs/adr`](docs/adr) and the v3 plan in [`docs/superpowers/plans`](docs/superpowers/plans).
 
 ## Credits

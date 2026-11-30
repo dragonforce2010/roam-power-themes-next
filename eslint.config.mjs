@@ -25,6 +25,11 @@ export default tseslint.config(
     languageOptions: { globals: globals.node },
   },
   {
+    // Runs inside ego-browser, which provides the task-space API as globals.
+    files: ["scripts/e2e/**/*.mjs"],
+    languageOptions: { globals: { ...globals.node, taskSpace: "readonly", listTaskSpaces: "readonly" } },
+  },
+  {
     files: ["webpack.config.js"],
     languageOptions: { sourceType: "commonjs", globals: globals.node },
   },
