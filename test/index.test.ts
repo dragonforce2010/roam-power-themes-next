@@ -84,6 +84,7 @@ describe("theme engine through the extension", () => {
     extension.onload(fakeRoam({ "rpt3-custom-accent": { light: "#ff0000", dark: "#00ff00" }, "rpt3-custom-font-size": "99" }).args);
     const css = document.getElementById("rpt-overrides")?.textContent ?? "";
     expect(css).toContain("--rpt-accent: light-dark(#ff0000, #00ff00)");
+    expect(css).toContain(":root.rpt-on.rpt-on[data-rpt-theme]");
     expect(css).not.toContain("--rpt-font-size");
   });
 

@@ -61,3 +61,11 @@ describe("theme catalog", () => {
     expect(css).toMatch(/--rpt-bg: light-dark\(#[0-9a-f]+, #[0-9a-f]+\);/);
   });
 });
+
+describe("theme signature css", () => {
+  it("never styles heading text through a descendant selector (it would hit every child block)", () => {
+    for (const theme of THEMES) {
+      expect(theme.css ?? "", theme.id).not.toMatch(/\.rm-heading-level-\d \.rm-block-text/);
+    }
+  });
+});

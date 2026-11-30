@@ -135,7 +135,8 @@ export function overridesCss(get: Lookup): string {
     }
   }
   if (!decls.length) return "";
-  return [`:root.rpt-on {\n${decls.join("\n")}\n}`, ...rules].join("\n");
+  // Higher specificity than a theme's own `:theme { … }` rules, so the user always wins.
+  return [`:root.rpt-on.rpt-on[data-rpt-theme] {\n${decls.join("\n")}\n}`, ...rules].join("\n");
 }
 
 export function overrideFontUrls(get: Lookup): string[] {
