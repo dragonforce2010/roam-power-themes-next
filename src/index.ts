@@ -1,28 +1,42 @@
 /**
- * Roam Power Themes v3 entry point (Roam Depot `{ onload, onunload }` module).
- *
- * Phase 0 skeleton: registers one command so loading and unloading can be verified
- * in Roam. The lifecycle registry, themes and UI arrive in later phases.
+ * Roam Power Themes entry point (Roam Depot `{ onload, onunload }` module).
  */
-import type { ExtensionAPI, OnloadArgs } from "./types";
+import { registerCommands } from "./commands";
+import { AppearanceController, NEXT_APPEARANCE } from "./core/appearance";
+import { startInstance, stopInstance } from "./core/lifecycle";
+import { SettingsStore } from "./core/settings-store";
+import { KEYS } from "./settings/schema";
+import type { OnloadArgs } from "./types";
 
 export const VERSION = "3.0.0-dev";
-export const ABOUT_COMMAND_LABEL = "Power Themes: About";
-
-let api: ExtensionAPI | null = null;
 
 function onload({ extensionAPI }: OnloadArgs) {
-  if (api) onunload();
-  api = extensionAPI;
-  void extensionAPI.ui?.commandPalette?.addCommand({
-    label: ABOUT_COMMAND_LABEL,
-    callback: () => console.info(`Roam Power Themes ${VERSION}`),
-  });
+  const lifecycle = startInstance();
+  const store = new SettingsStore(extensionAPI);
+
+  const appearance = new AppearanceController(() => store.get("appearance"));
+  appearance.start();
+  lifecycle.track("appearance", () => appearance.stop());
+  appearance.setActive(true);
+
+  lifecycle.track(
+    "settings listener",
+    store.subscribe((key) => {
+      if (key === KEYS.appearance) appearance.render();
+    }),
+  );
+
+  registerCommands(extensionAPI, lifecycle, [
+    {
+      label: "Power Themes: Cycle appearance (Auto / Light / Dark)",
+      run: () => store.set("appearance", NEXT_APPEARANCE[store.get("appearance")]),
+    },
+    { label: "Power Themes: About", run: () => console.info(`Roam Power Themes ${VERSION}`) },
+  ]);
 }
 
 function onunload() {
-  void api?.ui?.commandPalette?.removeCommand({ label: ABOUT_COMMAND_LABEL });
-  api = null;
+  stopInstance();
 }
 
 export default { onload, onunload };
