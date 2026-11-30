@@ -28,7 +28,7 @@ export const HTMLSelect = ({ value, options, onChange }: Props) =>
 export const Switch = ({ checked, label, onChange }: Props) =>
   React.createElement("label", null, React.createElement("input", { type: "checkbox", checked: checked as boolean, onChange: onChange as () => void }), text(label));
 export const Tag = ({ children, onClick }: Props) => React.createElement("span", { onClick: onClick as () => void }, children);
-export const Callout = ({ title, children }: Props) => React.createElement("div", { role: "note" }, text(title), children);
+export const Callout = ({ title, children, className }: Props) => React.createElement("div", { role: "note", className: className as string }, text(title), children);
 export const Collapse = ({ isOpen, children }: Props) => (isOpen ? React.createElement("div", null, children) : null);
 export const Icon = () => null;
 export const NonIdealState = ({ title }: Props) => React.createElement("div", null, text(title));

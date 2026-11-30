@@ -102,9 +102,9 @@ const Group = ({ group }: { group: CustomGroup }) => {
   );
 };
 
-export const CustomizeBody = () => (
+export const CustomizeBody = ({ banner = true }: { banner?: boolean }) => (
   <div className="rpt-customize">
-    <CoexistenceBanner />
+    {banner && <CoexistenceBanner />}
     {GROUPS.map((group) => (
       <Group key={group} group={group} />
     ))}

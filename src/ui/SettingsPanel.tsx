@@ -4,6 +4,7 @@ import { selectTheme } from "../actions";
 import { LANGUAGES, moduleKey, type Language } from "../settings/schema";
 import { THEMES } from "../themes/registry";
 import { AppearancePicker } from "./AppearancePicker";
+import { CoexistenceBanner } from "./CoexistenceBanner";
 import { useLive, useStrings } from "./context";
 import { CustomizeBody } from "./Customize";
 
@@ -15,6 +16,7 @@ export const SettingsPanel = () => {
   const { t, zh } = useStrings();
   return (
     <div className="rpt-ui rpt-settings">
+      <CoexistenceBanner />
       <p className="rpt-muted">{t.settingsIntro}</p>
       <div className="rpt-row">
         <div className="rpt-row-label">{t.theme}</div>
@@ -45,7 +47,7 @@ export const SettingsPanel = () => {
           <Switch checked={store.get("formatToolbar")} label={t.showFormatToolbar} inline onChange={(event) => store.set("formatToolbar", event.target.checked)} />
         </div>
       </div>
-      <CustomizeBody />
+      <CustomizeBody banner={false} />
       {modules.length > 0 && (
         <section className="rpt-group" data-group="modules">
           <header className="rpt-group-header">

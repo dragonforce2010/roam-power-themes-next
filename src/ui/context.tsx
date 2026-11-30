@@ -39,6 +39,8 @@ export interface CoexistenceView {
   /** True while Roam Studio is running and Power Themes is paused for it. */
   yielded: () => boolean;
   roamStudioRunning: () => boolean;
+  roamStudioInstalled: () => boolean;
+  choice: () => "ask" | "roam-studio" | "power-themes";
   usePowerThemes: () => Promise<void>;
   keepRoamStudio: () => void;
   restoreRoamStudio: () => Promise<void>;

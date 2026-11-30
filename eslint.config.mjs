@@ -17,6 +17,10 @@ export default tseslint.config(
     },
   },
   {
+    files: ["test/**/*.ts", "test/**/*.tsx"],
+    rules: { "@typescript-eslint/require-await": "off" },
+  },
+  {
     files: ["scripts/**/*.mjs"],
     languageOptions: { globals: globals.node },
   },

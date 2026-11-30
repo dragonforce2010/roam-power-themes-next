@@ -5,6 +5,7 @@ import { randomTheme, stepTheme } from "./actions";
 import { registerCommands } from "./commands";
 import { formatCss } from "./format/format-css";
 import { AppearanceController, NEXT_APPEARANCE } from "./core/appearance";
+import { Coexistence } from "./core/coexistence";
 import { startInstance, stopInstance } from "./core/lifecycle";
 import { SettingsStore } from "./core/settings-store";
 import { removeAllSlots, setSlot } from "./core/style-slots";
@@ -29,7 +30,11 @@ function onload({ extensionAPI }: OnloadArgs) {
 
   const engine = new ThemeEngine(store, appearance);
   lifecycle.track("theme engine", () => engine.clear());
-  engine.setActive(true);
+
+  const coexistence = new Coexistence(store, (yielded) => engine.setActive(!yielded));
+  coexistence.start();
+  lifecycle.track("coexistence", () => coexistence.stop());
+  engine.setActive(!coexistence.yielded());
 
   lifecycle.track(
     "settings listener",
@@ -42,7 +47,7 @@ function onload({ extensionAPI }: OnloadArgs) {
   installPublicApi(VERSION, store, engine, () => appearance.scheme, lifecycle);
 
   const ui = new UiController();
-  const services: Services = { store, engine, ui, scheme: () => appearance.scheme, modules: [] };
+  const services: Services = { store, engine, ui, coexistence, scheme: () => appearance.scheme, modules: [] };
   setSlot("ui", uiCss);
   setSlot("format", formatCss());
   mountUi(services, extensionAPI, lifecycle);
