@@ -1,28 +1,33 @@
 {
-  "name": "roam-power-theme",
-  "version": "2.0.0",
+  "name": "roam-power-themes",
+  "version": "3.0.0-dev",
+  "private": true,
+  "description": "Beautiful, configurable light/dark themes for Roam Research",
+  "license": "MIT",
+  "main": "extension.js",
   "scripts": {
-    "prebuild:roam": "npm install",
-    "build:roam": "roamjs-scripts build --depot"
-  },
-  "dependencies": {
-    "@ant-design/icons": "^5.3.0",
-    "@blueprintjs/core": "^5.7.2",
-    "@codemirror/lang-javascript": "^6.2.2",
-    "@codemirror/lang-json": "^6.0.1",
-    "@types/react": "^18.2.47",
-    "@types/react-dom": "^18.2.18",
-    "@uiw/react-codemirror": "^4.21.24",
-    "antd": "^5.12.6",
-    "globalthis": "^1.0.3",
-    "react": "^18.2.0",
-    "react-color": "^2.19.3",
-    "react-dom": "^18.2.0",
-    "roamjs-scripts": "0.27.0",
-    "tslib": "^2.5.0",
-    "zustand": "^4.4.7"
+    "build": "webpack",
+    "watch": "webpack --watch",
+    "test": "vitest run",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm run lint && npm test && npm run build"
   },
   "devDependencies": {
-    "@types/react-color": "^3.0.11"
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.7",
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.7",
+    "eslint": "^10.16.0",
+    "globals": "^16.5.0",
+    "jsdom": "^26.1.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "ts-loader": "^9.6.2",
+    "typescript": "5.8",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^3.2.7",
+    "webpack": "^5.113.0",
+    "webpack-cli": "^6.0.1"
   }
 }

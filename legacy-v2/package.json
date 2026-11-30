@@ -1,0 +1,28 @@
+{
+  "name": "roam-power-theme",
+  "version": "2.0.0",
+  "scripts": {
+    "prebuild:roam": "npm install",
+    "build:roam": "roamjs-scripts build --depot"
+  },
+  "dependencies": {
+    "@ant-design/icons": "^5.3.0",
+    "@blueprintjs/core": "^5.7.2",
+    "@codemirror/lang-javascript": "^6.2.2",
+    "@codemirror/lang-json": "^6.0.1",
+    "@types/react": "^18.2.47",
+    "@types/react-dom": "^18.2.18",
+    "@uiw/react-codemirror": "^4.21.24",
+    "antd": "^5.12.6",
+    "globalthis": "^1.0.3",
+    "react": "^18.2.0",
+    "react-color": "^2.19.3",
+    "react-dom": "^18.2.0",
+    "roamjs-scripts": "0.27.0",
+    "tslib": "^2.5.0",
+    "zustand": "^4.4.7"
+  },
+  "devDependencies": {
+    "@types/react-color": "^3.0.11"
+  }
+}
