@@ -3,6 +3,7 @@
  */
 import { randomTheme, stepTheme } from "./actions";
 import { registerCommands } from "./commands";
+import { removeUnusedStylePages } from "./format/cleanup";
 import { formatCss } from "./format/format-css";
 import { AppearanceController, NEXT_APPEARANCE } from "./core/appearance";
 import { Coexistence } from "./core/coexistence";
@@ -63,6 +64,15 @@ function onload({ extensionAPI }: OnloadArgs) {
     { label: "Power Themes: Next theme", run: () => stepTheme(store, 1) },
     { label: "Power Themes: Previous theme", run: () => stepTheme(store, -1) },
     { label: "Power Themes: Random theme", run: () => randomTheme(store) },
+    {
+      label: "Power Themes: Remove unused style tags",
+      run: () => {
+        const roam = window.roamAlphaAPI;
+        if (!roam?.q || !roam.deletePage) return;
+        const { q, deletePage } = roam;
+        void removeUnusedStylePages({ q, deletePage }).then((count) => console.info(`Power Themes: removed ${count} unused style tag page(s)`));
+      },
+    },
     { label: "Power Themes: About", run: () => console.info(`Roam Power Themes ${VERSION}`) },
   ]);
 }

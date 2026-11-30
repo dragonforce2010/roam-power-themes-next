@@ -9,6 +9,7 @@ A complete rebuild.
 - Theme gallery with search, collections, favorites and live preview on hover.
 - Customize panel: colors in light/dark pairs, fonts, text size, line height, width and corners, with per-group reset and contrast warnings.
 - Text formatting toolbar for selected text: color, background, size, weight, font, underline, plus Roam's bold/italic/strike/highlight/code.
+- Command to remove unused `rpt:` style-tag pages left behind while trying styles.
 - Optional modules: focus mode, rainbow indent guides, heading accents, card references, comfortable tables, Chinese typography, reduce motion.
 - Coexists with Roam Studio: pauses itself while Roam Studio runs and offers a one-click switch.
 - Import / export of the whole look as JSON.

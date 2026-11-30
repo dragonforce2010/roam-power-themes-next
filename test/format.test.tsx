@@ -160,3 +160,21 @@ describe("toolbar", () => {
     expect(document.getElementById("rpt-format")).toBeNull();
   });
 });
+
+describe("unused style tag cleanup", () => {
+  it("removes only unreferenced rpt: pages", async () => {
+    const { removeUnusedStylePages, unusedStylePages } = await import("../src/format/cleanup");
+    const deleted: string[] = [];
+    const api = {
+      q: (query: string) => {
+        expect(query).toContain('starts-with? ?title "rpt:"');
+        expect(query).toContain("(not [_ :block/refs ?p])");
+        return [["u1", "rpt:c=red;"], ["u2", "rpt:c=red;b=yellow;"], ["x", "not-a-style-page"]];
+      },
+      deletePage: async ({ page }: { page: { uid: string } }) => void deleted.push(page.uid),
+    };
+    expect(unusedStylePages(api).map((p) => p.title)).toEqual(["rpt:c=red;", "rpt:c=red;b=yellow;"]);
+    expect(await removeUnusedStylePages(api)).toBe(2);
+    expect(deleted).toEqual(["u1", "u2"]);
+  });
+});

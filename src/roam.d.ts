@@ -9,6 +9,8 @@ interface RoamExtensionInfo {
 
 interface Window {
   roamAlphaAPI?: {
+    q?: (query: string) => unknown;
+    deletePage?: (args: { page: { uid: string } }) => Promise<unknown>;
     depot?: {
       getInstalledExtensions?: () => Promise<Record<string, RoamExtensionInfo>>;
       extension?: {
