@@ -3,6 +3,7 @@
  */
 import { randomTheme, stepTheme } from "./actions";
 import { registerCommands } from "./commands";
+import { formatCss } from "./format/format-css";
 import { AppearanceController, NEXT_APPEARANCE } from "./core/appearance";
 import { startInstance, stopInstance } from "./core/lifecycle";
 import { SettingsStore } from "./core/settings-store";
@@ -43,6 +44,7 @@ function onload({ extensionAPI }: OnloadArgs) {
   const ui = new UiController();
   const services: Services = { store, engine, ui, scheme: () => appearance.scheme, modules: [] };
   setSlot("ui", uiCss);
+  setSlot("format", formatCss());
   mountUi(services, extensionAPI, lifecycle);
 
   registerCommands(extensionAPI, lifecycle, [

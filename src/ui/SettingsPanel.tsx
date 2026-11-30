@@ -42,6 +42,7 @@ export const SettingsPanel = () => {
             onChange={(event) => store.set("language", event.target.value as Language)}
           />
           <Switch checked={store.get("topbarButton")} label={t.showTopbarButton} inline onChange={(event) => store.set("topbarButton", event.target.checked)} />
+          <Switch checked={store.get("formatToolbar")} label={t.showFormatToolbar} inline onChange={(event) => store.set("formatToolbar", event.target.checked)} />
         </div>
       </div>
       <CustomizeBody />

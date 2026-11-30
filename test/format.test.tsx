@@ -1,0 +1,129 @@
+import { act } from "react";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { formatCss } from "../src/format/format-css";
+import { applyEdit, applyStyle, clearStyle, decodeStyle, encodeStyle, findTokens, STYLE_VALUES, toggleMarker, type Edit } from "../src/format/syntax";
+import extension from "../src/index";
+import { HIGHLIGHT_SWATCHES, TEXT_SWATCHES } from "../src/ui/swatches";
+import { fakeRoam, installMatchMedia, resetDom } from "./helpers";
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+const edit = (text: string, result: Edit | null) => (result ? applyEdit(text, result) : text);
+
+describe("style encoding", () => {
+  it("encodes keys in a stable order and drops unknown values", () => {
+    expect(encodeStyle({ w: "7", c: "red", b: "nope" })).toBe("c=red;w=7;");
+    expect(decodeStyle("w=7;c=red;x=1;s=huge;")).toEqual({ w: "7", c: "red" });
+  });
+
+  it("finds styled tokens", () => {
+    const tokens = findTokens("a ^^hi^^#[[rpt:c=red;]] b ^^plain^^");
+    expect(tokens).toHaveLength(1);
+    expect(tokens[0]).toMatchObject({ text: "hi", style: { c: "red" }, start: 2 });
+  });
+
+  it("has a swatch for every color value", () => {
+    expect(TEXT_SWATCHES.map((s) => s.name)).toEqual([...STYLE_VALUES.c]);
+    expect(HIGHLIGHT_SWATCHES.map((s) => s.name)).toEqual([...STYLE_VALUES.b]);
+  });
+});
+
+describe("applyStyle", () => {
+  const text = "say hello world";
+
+  it("wraps a plain selection", () => {
+    const result = applyStyle(text, 4, 9, { c: "red" });
+    expect(edit(text, result)).toBe("say ^^hello^^#[[rpt:c=red;]] world");
+    expect(result).toMatchObject({ selectionStart: 6, selectionEnd: 11 });
+  });
+
+  it("merges into an existing token when the selection is inside it", () => {
+    const styled = "say ^^hello^^#[[rpt:c=red;]] world";
+    expect(edit(styled, applyStyle(styled, 6, 11, { w: "7" }))).toBe("say ^^hello^^#[[rpt:c=red;w=7;]] world");
+    expect(edit(styled, applyStyle(styled, 4, 28, { c: "blue" }))).toBe("say ^^hello^^#[[rpt:c=blue;]] world");
+  });
+
+  it("unwraps a token when its last style is removed", () => {
+    const styled = "say ^^hello^^#[[rpt:c=red;]] world";
+    expect(edit(styled, applyStyle(styled, 6, 11, { c: null }))).toBe(text);
+    expect(edit(styled, clearStyle(styled, 7, 9))).toBe(text);
+  });
+
+  it("does nothing for an empty selection outside tokens", () => {
+    expect(applyStyle(text, 3, 3, { c: "red" })).toBeNull();
+    expect(clearStyle(text, 0, 3)).toBeNull();
+  });
+});
+
+describe("toggleMarker", () => {
+  it("adds and removes Roam markdown around the selection", () => {
+    const bold = toggleMarker("a word b", 2, 6, "**");
+    const once = edit("a word b", bold);
+    expect(once).toBe("a **word** b");
+    expect(edit(once, toggleMarker(once, bold!.selectionStart, bold!.selectionEnd, "**"))).toBe("a word b");
+    expect(edit(once, toggleMarker(once, 2, 10, "**"))).toBe("a word b");
+  });
+});
+
+describe("format css", () => {
+  it("hides style tags and covers every value", () => {
+    const css = formatCss();
+    expect(css).toContain('.rm-page-ref--tag[data-tag^="rpt:"] { display: none !important; }');
+    for (const [key, values] of Object.entries(STYLE_VALUES)) for (const value of values) expect(css).toContain(`[data-tag^="rpt:${key}=${value};"]`);
+  });
+});
+
+describe("toolbar", () => {
+  beforeEach(() => {
+    resetDom();
+    installMatchMedia(false);
+  });
+  afterEach(() => act(() => extension.onunload()));
+
+  function editing(value: string, start: number, end: number, initial: Record<string, unknown> = {}) {
+    act(() => extension.onload(fakeRoam(initial).args));
+    const textarea = document.createElement("textarea");
+    textarea.className = "rm-block-input";
+    textarea.value = value;
+    document.body.appendChild(textarea);
+    textarea.focus();
+    textarea.setSelectionRange(start, end);
+    act(() => void document.dispatchEvent(new Event("selectionchange")));
+    return textarea;
+  }
+  const button = (label: string) => document.querySelector(`.rpt-fmt [aria-label="${label}"]`) as HTMLElement;
+
+  it("appears for a selection and makes text bold", () => {
+    const textarea = editing("make this bold", 5, 9);
+    expect(document.querySelector('[role="toolbar"]')).not.toBeNull();
+    act(() => button("Bold").click());
+    expect(textarea.value).toBe("make **this** bold");
+  });
+
+  it("colors and resizes the selection through panels", () => {
+    const textarea = editing("make this pop", 5, 9);
+    act(() => button("Text color").click());
+    act(() => button("violet").click());
+    expect(textarea.value).toBe("make ^^this^^#[[rpt:c=violet;]] pop");
+    act(() => button("Size").click());
+    act(() => button("XL").click());
+    expect(textarea.value).toBe("make ^^this^^#[[rpt:c=violet;s=xl;]] pop");
+    act(() => button("Clear style").click());
+    expect(textarea.value).toBe("make this pop");
+  });
+
+  it("stays hidden without a selection or when switched off", () => {
+    editing("nothing selected", 3, 3);
+    expect(document.querySelector('[role="toolbar"]')).toBeNull();
+    act(() => extension.onunload());
+    editing("make this bold", 5, 9, { "rpt3-format-toolbar": false });
+    expect(document.querySelector('[role="toolbar"]')).toBeNull();
+  });
+
+  it("injects the format rules and removes them on unload", () => {
+    editing("x", 0, 0);
+    expect(document.getElementById("rpt-format")?.textContent).toContain("rm-highlight");
+    act(() => extension.onunload());
+    expect(document.getElementById("rpt-format")).toBeNull();
+  });
+});

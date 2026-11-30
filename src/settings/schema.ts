@@ -23,6 +23,7 @@ export const KEYS = {
   language: "rpt3-language",
   coexistence: "rpt3-coexistence",
   topbarButton: "rpt3-topbar-button",
+  formatToolbar: "rpt3-format-toolbar",
   customPrefix: "rpt3-custom-",
   modulePrefix: "rpt3-module-",
 } as const;
@@ -52,6 +53,7 @@ export const SETTINGS = {
   language: { key: KEYS.language, defaultValue: "en", isValid: isOneOf(LANGUAGES) } as Setting<Language>,
   coexistence: { key: KEYS.coexistence, defaultValue: "ask", isValid: isOneOf(COEXISTENCE_CHOICES) } as Setting<CoexistenceChoice>,
   topbarButton: { key: KEYS.topbarButton, defaultValue: true, isValid: isBoolean } as Setting<boolean>,
+  formatToolbar: { key: KEYS.formatToolbar, defaultValue: true, isValid: isBoolean } as Setting<boolean>,
 };
 
 export type SettingName = keyof typeof SETTINGS;

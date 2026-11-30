@@ -1,0 +1,149 @@
+/**
+ * A floating toolbar over a block being edited: select text, then bold it, color it,
+ * give it a background, change its size, weight or font. Every action edits the
+ * block's markup in place (see syntax.ts), so Roam stays the source of truth and
+ * undo works as usual.
+ */
+import React, { useEffect, useState } from "react";
+import { useLive, useStrings } from "../ui/context";
+import { HIGHLIGHT_SWATCHES, TEXT_SWATCHES } from "../ui/swatches";
+import { caretOffset } from "./caret";
+import { applyEdit, applyStyle, clearStyle, toggleMarker, tokenAt, type Edit, type StyleKey, type StyleMap } from "./syntax";
+
+export const EDITOR_SELECTOR = "textarea.rm-block-input";
+
+interface Target {
+  textarea: HTMLTextAreaElement;
+  start: number;
+  end: number;
+  top: number;
+  left: number;
+}
+
+function currentTarget(): Target | null {
+  const active = document.activeElement;
+  if (!(active instanceof HTMLTextAreaElement) || !active.matches(EDITOR_SELECTOR)) return null;
+  const { selectionStart: start, selectionEnd: end } = active;
+  if (start === end) return null;
+  const box = active.getBoundingClientRect();
+  const caret = caretOffset(active, start);
+  return { textarea: active, start, end, top: box.top + caret.top, left: Math.min(box.left + caret.left, window.innerWidth - 420) };
+}
+
+/** Replaces text through the editor so Roam sees a normal edit (with undo). */
+export function commitEdit(textarea: HTMLTextAreaElement, edit: Edit): void {
+  const expected = applyEdit(textarea.value, edit);
+  textarea.focus();
+  textarea.setSelectionRange(edit.from, edit.to);
+  let inserted: boolean;
+  try {
+    inserted = typeof document.execCommand === "function" && document.execCommand("insertText", false, edit.insert);
+  } catch {
+    inserted = false;
+  }
+  if (!inserted || textarea.value !== expected) {
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")?.set?.call(textarea, expected);
+    textarea.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  textarea.setSelectionRange(edit.selectionStart, edit.selectionEnd);
+}
+
+type Panel = "c" | "b" | "s" | "w" | "f" | null;
+
+const SIZE_LABELS: Record<string, string> = { xs: "XS", sm: "S", lg: "L", xl: "XL", xxl: "XXL" };
+const WEIGHT_LABELS: Record<string, string> = { "3": "Light", "4": "Regular", "5": "Medium", "6": "Semibold", "7": "Bold", "8": "Heavy" };
+const FONT_LABELS: Record<string, [string, string]> = { sans: ["Sans", "无衬线"], serif: ["Serif", "衬线"], mono: ["Mono", "等宽"], kai: ["Kai", "楷体"], song: ["Song", "宋体"] };
+
+export const FormatToolbar = () => {
+  const { store } = useLive();
+  const { t, zh } = useStrings();
+  const [target, setTarget] = useState<Target | null>(null);
+  const [panel, setPanel] = useState<Panel>(null);
+  const enabled = store.get("formatToolbar");
+
+  useEffect(() => {
+    if (!enabled) return;
+    const update = () => {
+      const next = currentTarget();
+      setTarget(next);
+      if (!next) setPanel(null);
+    };
+    const events = ["selectionchange", "mouseup", "keyup"] as const;
+    events.forEach((name) => document.addEventListener(name, update));
+    window.addEventListener("scroll", update, true);
+    return () => {
+      events.forEach((name) => document.removeEventListener(name, update));
+      window.removeEventListener("scroll", update, true);
+    };
+  }, [enabled]);
+
+  if (!enabled || !target) return null;
+  const { textarea } = target;
+  const style: StyleMap = tokenAt(textarea.value, target.start, target.end)?.style ?? {};
+
+  const run = (makeEdit: (text: string, start: number, end: number) => Edit | null) => {
+    const edit = makeEdit(textarea.value, textarea.selectionStart, textarea.selectionEnd);
+    if (edit) commitEdit(textarea, edit);
+    setTarget(currentTarget());
+  };
+  const setStyle = (key: StyleKey, value: string | null) => run((text, start, end) => applyStyle(text, start, end, { [key]: style[key] === value ? null : value }));
+  const marker = (label: string, title: string, mark: string, className = "") => (
+    <button type="button" className={`rpt-fmt-btn ${className}`} title={title} aria-label={title} onClick={() => run((text, start, end) => toggleMarker(text, start, end, mark))}>
+      {label}
+    </button>
+  );
+  const opener = (name: Exclude<Panel, null>, label: React.ReactNode, title: string) => (
+    <button type="button" className={`rpt-fmt-btn${panel === name ? " rpt-fmt-btn--open" : ""}${style[name] ? " rpt-fmt-btn--on" : ""}`} title={title} aria-label={title} aria-expanded={panel === name} onClick={() => setPanel(panel === name ? null : name)}>
+      {label}
+    </button>
+  );
+  const option = (key: StyleKey, value: string, content: React.ReactNode, title: string) => (
+    <button type="button" key={value} className={`rpt-fmt-opt${style[key] === value ? " rpt-fmt-opt--on" : ""}`} title={title} aria-label={title} aria-pressed={style[key] === value} onClick={() => setStyle(key, value)}>
+      {content}
+    </button>
+  );
+
+  return (
+    <div
+      // `dont-unfocus-block` is Roam's own marker for UI that must not end block editing.
+      className="rpt-ui rpt-fmt dont-unfocus-block"
+      role="toolbar"
+      aria-label={t.formatToolbar}
+      style={{ top: Math.max(8, target.top - (panel ? 84 : 44)), left: Math.max(8, target.left) }}
+      // Keep focus (and the selection) in Roam's editor while clicking the toolbar.
+      onMouseDown={(event) => {
+        event.preventDefault();
+        event.stopPropagation();
+      }}
+    >
+      <div className="rpt-fmt-row">
+        {marker("B", t.fmtBold, "**", "rpt-fmt-b")}
+        {marker("I", t.fmtItalic, "__", "rpt-fmt-i")}
+        {marker("S", t.fmtStrike, "~~", "rpt-fmt-s")}
+        {marker("H", t.fmtHighlight, "^^", "rpt-fmt-h")}
+        {marker("</>", t.fmtCode, "`")}
+        <span className="rpt-fmt-sep" />
+        {opener("c", <span className="rpt-fmt-a">A</span>, t.fmtColor)}
+        {opener("b", <span className="rpt-fmt-bg">A</span>, t.fmtBackground)}
+        {opener("s", "Aa", t.fmtSize)}
+        {opener("w", "W", t.fmtWeight)}
+        {opener("f", "Ff", t.fmtFont)}
+        <button type="button" className={`rpt-fmt-btn${style.u ? " rpt-fmt-btn--on" : ""}`} title={t.fmtUnderline} aria-label={t.fmtUnderline} onClick={() => setStyle("u", "1")}>
+          <u>U</u>
+        </button>
+        <button type="button" className="rpt-fmt-btn" title={t.fmtClear} aria-label={t.fmtClear} onClick={() => run(clearStyle)}>
+          ⌫
+        </button>
+      </div>
+      {panel && (
+        <div className="rpt-fmt-row rpt-fmt-panel">
+          {panel === "c" && TEXT_SWATCHES.map((s) => option("c", s.name, <span className="rpt-fmt-dot" style={{ background: s.pair.light }} />, s.name))}
+          {panel === "b" && HIGHLIGHT_SWATCHES.map((s) => option("b", s.name, <span className="rpt-fmt-dot rpt-fmt-dot--bg" style={{ background: s.pair.light }} />, s.name))}
+          {panel === "s" && Object.entries(SIZE_LABELS).map(([value, label]) => option("s", value, label, label))}
+          {panel === "w" && Object.entries(WEIGHT_LABELS).map(([value, label]) => option("w", value, <span style={{ fontWeight: Number(value) * 100 }}>{label}</span>, label))}
+          {panel === "f" && Object.entries(FONT_LABELS).map(([value, [en, cn]]) => option("f", value, zh ? cn : en, en))}
+        </div>
+      )}
+    </div>
+  );
+};

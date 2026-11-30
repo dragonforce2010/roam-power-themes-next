@@ -58,6 +58,20 @@ const EN = {
   restoreRoamStudio: "Turn Roam Studio back on",
   pausedBadge: "Paused: Roam Studio is styling your graph",
   settingsIntro: "Pick a theme, then fine-tune it. Every change applies at once.",
+  formatToolbar: "Text formatting",
+  showFormatToolbar: "Show the formatting toolbar when text is selected",
+  fmtBold: "Bold",
+  fmtItalic: "Italic",
+  fmtStrike: "Strikethrough",
+  fmtHighlight: "Highlight",
+  fmtCode: "Inline code",
+  fmtColor: "Text color",
+  fmtBackground: "Background",
+  fmtSize: "Size",
+  fmtWeight: "Weight",
+  fmtFont: "Font",
+  fmtUnderline: "Underline",
+  fmtClear: "Clear style",
 };
 
 export type Strings = typeof EN;
@@ -120,6 +134,20 @@ const ZH: Strings = {
   restoreRoamStudio: "重新启用 Roam Studio",
   pausedBadge: "已暂停：当前由 Roam Studio 负责外观",
   settingsIntro: "先选一个主题，再按需微调。每项改动立即生效。",
+  formatToolbar: "文字格式",
+  showFormatToolbar: "选中文字时显示格式工具条",
+  fmtBold: "加粗",
+  fmtItalic: "斜体",
+  fmtStrike: "删除线",
+  fmtHighlight: "高亮",
+  fmtCode: "行内代码",
+  fmtColor: "文字颜色",
+  fmtBackground: "背景色",
+  fmtSize: "字号",
+  fmtWeight: "粗细",
+  fmtFont: "字体",
+  fmtUnderline: "下划线",
+  fmtClear: "清除样式",
 };
 
 export function resolveLanguage(setting: Language, navigatorLanguage = typeof navigator === "undefined" ? "en" : navigator.language): "en" | "zh" {
