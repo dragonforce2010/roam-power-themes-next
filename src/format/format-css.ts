@@ -8,8 +8,9 @@ import { STYLE_VALUES, type StyleKey } from "./syntax";
 const TAG = '.rm-page-ref--tag[data-tag^="rpt:"]';
 
 /** Matches a highlight followed by a style tag containing `key=value;`. */
+// `:root` keeps these above the theme's own highlight rule whatever the slot order.
 const styled = (key: StyleKey, value: string) =>
-  `.rm-highlight:has(+ .rm-page-ref--tag[data-tag^="rpt:${key}=${value};"]), .rm-highlight:has(+ ${TAG}[data-tag*=";${key}=${value};"])`;
+  `:root .rm-highlight:has(+ .rm-page-ref--tag[data-tag^="rpt:${key}=${value};"]), :root .rm-highlight:has(+ ${TAG}[data-tag*=";${key}=${value};"])`;
 
 const SIZES: Record<string, string> = { xs: "0.8em", sm: "0.9em", lg: "1.2em", xl: "1.45em", xxl: "1.8em" };
 export const FONT_STACKS: Record<string, string> = {
@@ -23,7 +24,7 @@ export const FONT_STACKS: Record<string, string> = {
 export function formatCss(): string {
   const rules = [
     `${TAG} { display: none !important; }`,
-    `.rm-highlight:has(+ ${TAG}) { background: transparent; color: inherit; padding: 0; border-radius: 3px; }`,
+    `:root .rm-highlight:has(+ ${TAG}) { background: transparent; color: inherit; padding: 0; border-radius: 3px; }`,
   ];
   for (const { name, pair } of TEXT_SWATCHES) rules.push(`${styled("c", name)} { color: light-dark(${pair.light}, ${pair.dark}) !important; }`);
   for (const { name, pair } of HIGHLIGHT_SWATCHES) rules.push(`${styled("b", name)} { background: light-dark(${pair.light}, ${pair.dark}) !important; padding: 0 2px; }`);

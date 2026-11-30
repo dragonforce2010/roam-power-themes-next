@@ -46,6 +46,36 @@ export function commitEdit(textarea: HTMLTextAreaElement, edit: Edit): void {
     textarea.dispatchEvent(new Event("input", { bubbles: true }));
   }
   textarea.setSelectionRange(edit.selectionStart, edit.selectionEnd);
+  keepSelection(textarea, expected, edit);
+}
+
+const KEEP_SELECTION_MS = 1500;
+
+/**
+ * After an edit Roam saves the block and, a few hundred milliseconds later, puts the
+ * caret back where its own bookkeeping says typing ended (the end of our insert).
+ * For a short while, undo exactly that collapse so the next toolbar action applies
+ * to the same words. Any other caret move by the user is left alone.
+ */
+function keepSelection(textarea: HTMLTextAreaElement, expected: string, edit: Edit): void {
+  const insertEnd = edit.from + edit.insert.length;
+  // Roam re-creates the editor element when it saves, so find it again by id.
+  const id = textarea.id;
+  const restore = () => {
+    const current = document.activeElement;
+    if (!(current instanceof HTMLTextAreaElement) || (current !== textarea && (!id || current.id !== id)) || current.value !== expected) return;
+    const { selectionStart, selectionEnd } = current;
+    if (selectionStart === selectionEnd && selectionStart === insertEnd) {
+      current.setSelectionRange(edit.selectionStart, edit.selectionEnd);
+      document.dispatchEvent(new Event("selectionchange"));
+    }
+  };
+  document.addEventListener("selectionchange", restore);
+  const timers = [120, 400, 800, 1200].map((delay) => window.setTimeout(restore, delay));
+  window.setTimeout(() => {
+    document.removeEventListener("selectionchange", restore);
+    timers.forEach((timer) => window.clearTimeout(timer));
+  }, KEEP_SELECTION_MS);
 }
 
 type Panel = "c" | "b" | "s" | "w" | "f" | null;

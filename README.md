@@ -1,153 +1,326 @@
 # Roam Power Themes
 
+**Beautiful, readable light & dark themes for [Roam Research](https://roamresearch.com) — 33 theme families, a live-preview gallery, per-theme customization and a text formatting toolbar.**
 
-Change log
-- 2024.3.1
-demo video is [here](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2F5edGnp6oBS.mp4?alt=media&token=95d6a8cc-49b7-4145-8b7a-83b78c0d0822)
-
-- Implemented a robust theme system in Roam Research, enabling users to personalize their research workspace as they wish.
-Powerful configuration center 3.0, user-friendly.
-![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2FqJZqqYnATA.png?alt=media&token=fa45867c-5fac-4701-94bc-466ffb12d138)
-![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2F_DjueTcji6.png?alt=media&token=a0d2cc37-b38a-4c66-bdcf-0a1e3bde2763)
-![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2FXJavGkd1at.png?alt=media&token=75b2f3a7-f2a4-4b50-97e4-5cc97bbe49dd)
-![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2FU-SDtr4COC.png?alt=media&token=3ead3ff9-9faf-4cb5-9616-759cd8c00fb8)
-- Offered 36 themes and 66 preset styles for users to customize, with more on the way.
-- Enabled users to easily share theme settings with others using the config inspector.
-- Allowed users to export theme settings as a JSON file (import feature will be available in the next release).
-- Made it easy for users to switch between themes.
-- Allowed users to conveniently set the configuration panel location while customizing their themes.
-- Comppatilbe with RoamStudio Extension
-- Provided over 36 themes, including both dark and light themes. The themes are as follows:
-- Bear Gotham Light
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2FXTS8GFdFVx.png?alt=media&token=dff2f139-6d41-4c4b-9dca-81a717bdfd75)
-- Bear Panic Light
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2Fyt-0Fwsef1.png?alt=media&token=62007536-7a18-4861-82a5-111753747440)
-- Bubblegum Light
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2FN86k7jvK-S.png?alt=media&token=855e351f-29c4-4bf8-bf0c-d1585ecbbd0e)
-- Caesar Light
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2F-B_a8ByY5J.png?alt=media&token=d0fd5e47-c091-484f-9ee8-69e5015a7653)
-- Darkage Light
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2FUtoO7WsJsi.png?alt=media&token=946140ec-e964-4144-b7e2-6c7ade95795e)
-- Dragula Light
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2FhUm0N-yYP-.png?alt=media&token=0b9f3fdf-0de1-45dc-99d8-37e26f21629c)
-- Float Light
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2FM-wH_3vjfP.png?alt=media&token=afc26cc4-a896-40d9-8911-d2891d299c34)
-- Gambler Light
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2FuBySpLcdcx.png?alt=media&token=212faa69-cf2a-4e12-920a-7618bb13fbd7)
-- Hipster Light
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2FMM7FrjK9vH.png?alt=media&token=e4e07afa-7d2b-4609-9b69-fe7aafb04db1)
-- Leyendarker Light
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2FuNqe5cmIL4.png?alt=media&token=ada8844e-a71a-4d36-ba83-3c855be81864)
-- Lilac Light
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2FqVuMTyj8hL.png?alt=media&token=184c3645-f2c1-4554-8a73-10054622efe2)
-- Magazine Light
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2FMDMzHZZNSR.png?alt=media&token=2d984eb3-8a0c-4f49-bec7-78ec11ac268a)
-- Mermaid Light
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2FlICTA7DPPj.png?alt=media&token=9e6c70bf-a067-429a-a02d-580d0b242563)
-- Night Owlish Light
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2FkVZG-ZEQ0z.png?alt=media&token=1a4f0de0-3634-4cd0-8bbc-aef4a1c3fa38)
-- Rails Orange Light
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2FulG8Po4Exl.png?alt=media&token=16aa20ff-20b0-429d-a6f6-e0c7b788d69f)
-- Tokiwa Light
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2FNvxsZWQA_o.png?alt=media&token=4cfd2e24-29cb-48fa-8fa0-d34b708e38b7)
-- Zenithdecker Light
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2FWnaER4udQq.png?alt=media&token=f2629220-abe5-4781-a088-79884d293da8)
-- Bear Gotham Dark
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2Fvr-tbtKgVQ.png?alt=media&token=72efce6b-00e4-4f8e-979e-63f1bbe9af82)
-- Bear Panic Dark
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2FBoD8E4lY_H.png?alt=media&token=cbe3db92-d3e1-4d48-af4a-c1793ca5ab62)
-- Bubblegum Dark
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2FDUavIou4ez.png?alt=media&token=32fe1a9d-88b7-4097-87eb-92eb438c1618)
-- Caesar Dark
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2FP4fGwVhWOS.png?alt=media&token=79b2a552-6ee8-40f8-9c39-198eb42ae310)
-- Darkage Dark
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2FTeuj1-TqSC.png?alt=media&token=61726218-c40d-4cd6-8535-ad24241615f2)
-- Dracula Dark
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2FxiDrvnXeCs.png?alt=media&token=d4bf2096-b39c-4671-86ca-4b198b3d955d)
-- Float Dark
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2F8e12BdNki5.png?alt=media&token=a678f416-f789-4a06-9321-92868d9806c2)
-- Gambler Dark
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2Fx66djXg4F6.png?alt=media&token=e76ea992-ed7c-4de9-9b2a-51d4320bf2b2)
-- Hipster Dark
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2FdaP6qmtlWy.png?alt=media&token=b77ebc92-b1c4-4ecb-951d-3fa57d6c35a9)
-- Leyendarker Dark
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2FOfhuLgEDYt.png?alt=media&token=4c3759df-fdba-45d4-a6ea-ff663e955c1c)
-- Lilac Dark
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2FnTYr7rZ8D3.png?alt=media&token=7f66c545-03f8-4386-ac3d-f4091d485e44)
-- Magazine Dark
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2FhKHsLpi9xI.png?alt=media&token=3f21ccea-f1a0-4006-aac8-c5d6f8404a37)
-- Mermaid Dark
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2FirW-DMqN90.png?alt=media&token=9930f7ab-8d8e-43f4-89b7-ae68264d70f7)
-- Night Owlish Dark
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2FvK2TBF2TS7.png?alt=media&token=70d47c71-611e-4bca-b821-dbdd0381963d)
-- Rails Orange Dark
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2FAy-2-UJKR7.png?alt=media&token=4304d2cc-4ef0-4daf-bb87-0e551a4ac0d3)
-- Tokiwa Dark
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2FLPbWObx9XL.png?alt=media&token=32b466a9-05f3-4e1a-9ccd-4c79c66ae604)
-- Zenithdecker Dark
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2FAs9sX-GIP6.png?alt=media&token=b9580c11-43b2-4f16-b02b-a72ec77d1021)
+![Power Themes: the same page in Glass (light) and Tokyo Night (dark)](docs/media/hero.webp)
 
 
-older version
-This Extension gives you 23 beautiful theme as below
-- Theme Manager
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2FTDzPIseMY_.31.47.gif?alt=media&token=69075b59-b268-4eb7-a28e-f0ad113212d4)
-- Leyendarker
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2F3_HoYe1F0A.png?alt=media&token=94a64645-ff8e-4a0f-98e3-b11771027ea0)
-- Leyendecker
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2F9Wp9qN4sK_.png?alt=media&token=01004ee4-4881-4a64-8393-d7cd94f71b74)
-- Rails Orange
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2F0AefF5_goy.png?alt=media&token=3c874467-20f0-4cd6-86ae-6d2a7f9bbab7)
-- Rails Purple
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2FVbunxswOKX.png?alt=media&token=9f8083e2-7a01-4221-8273-8db315ccc418)
-- Bear Panic
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2Fwu0huc3JzK.png?alt=media&token=a96e986e-1642-4f2a-ba72-229fe5679075)
-- Bear Gotham
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2F8xGPu4gkIw.png?alt=media&token=40becab2-caa5-4abd-a0d8-9ec87a70a90d)
-- Bubblegam Dark
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2F3xElrm2Nsq.png?alt=media&token=4d36d96d-078c-4431-b5f6-7f365d330456)
-- Bubblegum Light
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2FxuaFKvayDK.png?alt=media&token=960f88cb-8b3b-4e84-8a11-dd0bbff8e1f0)
-- Caesark light
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2FrsceGSXYzB.png?alt=media&token=dd630f1d-429d-4517-b4cb-6b0f516d43ae)
-- DarkAge
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2Fv1wNnHLf_i.png?alt=media&token=6309f709-1e8a-4ac4-b245-898856447f6f)
-- Dracula
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2F_ALiT7BaL6.png?alt=media&token=be0ff15f-0916-4203-96f4-b2154b8c6308)
-- float
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2Fqzuqiy-8WV.png?alt=media&token=d011bc66-b603-401a-8627-5357e8bee45c)
-- gambler
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2FLEDx0a_pAi.png?alt=media&token=ac6b4849-b17e-45f1-a4e8-201f1f1464f6)
-- hipster1
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2Fxh9JQbObf9.png?alt=media&token=0588bc9b-8317-4374-81bd-f4b55d97032c)
-- hispter2
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2FLk6j51h1xB.png?alt=media&token=b0932fb7-911b-458c-a551-978443f0c01b)
-- lilac dark
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2F_jn_M3IkQj.png?alt=media&token=acda7b0b-9b00-4604-af8c-9b72567e3194)
-- lilac light
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2F7aUcG1mB6y.png?alt=media&token=43fc842d-fe8a-4917-a7a7-1c2ec1e18b0d)
-- magazine
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2FGJRcpJjx4S.png?alt=media&token=6a1d33fe-99e0-4ef5-a7c2-79d60b72cee3)
-- mermaid-dark
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2FIRNmesIqg7.png?alt=media&token=d87bb6ed-917a-49e2-8bf5-6285d8a0526d)
-- mermaid-light
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2FqdoBYLPM-B.png?alt=media&token=ade5c972-56ba-42f7-bacf-bbabee7ade87)
-- zenithdecker
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2FVbkUDW66_x.png?alt=media&token=db91e8c5-646d-4522-98bd-a5ae7e26f4b5)
-- night owlish
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2Fy4qqFE18er.png?alt=media&token=64b5e072-c91b-4add-b710-454df481f1e2)
-- tokiwa
-    - ![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2F8t1InLIpTY.png?alt=media&token=f305c1f2-bbaf-4131-b3ec-37a9d4bc1f53)
+[简体中文说明](README.zh-CN.md)
 
-## How to switch the themes
-you have two ways to switch between different themes
-1. Using the configure panel
-![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2Ffww0dGvrd6.01.01.gif?alt=media&token=a774bfba-e979-4617-ab4b-0b0250fdc047)
-   
-2. Using the command palette
-![](https://firebasestorage.googleapis.com/v0/b/firescript-577a2.appspot.com/o/imgs%2Fapp%2FExploreSpace%2FeMyWdCUbyn.03.12.gif?alt=media&token=c6c8757a-1e4a-4c9a-947e-bfd256019f6b)
+## Why Power Themes
+
+- **33 theme families, 66 variants.** Every theme has a light and a dark side, and every text color is checked against its background for WCAG contrast (body text ≥ 4.5:1).
+- **Auto / Light / Dark in one click.** Auto follows your system; your choice is remembered.
+- **Theme gallery with live preview.** Hover a card and your own notes change instantly; click to keep it. Search, filter by collection, star favorites.
+- **Customize any theme.** Accent, link, heading, tag and highlight colors in matching light/dark shades, fonts, text size, line height, page width and corners. Reset per group.
+- **Text formatting toolbar.** Select words while editing to set color, background, size, weight, font or underline — saved as plain Roam markup.
+- **Optional modules.** Focus mode, rainbow indent guides, heading accents, card references, comfortable tables, Chinese typography, reduce motion. Off by default, zero cost when off.
+- **Plays nicely with Roam Studio.** If Roam Studio is running, Power Themes pauses itself instead of mixing styles, and lets you switch with one click.
+- **English and 简体中文** interface.
+- **Light-weight and tidy.** ~100 KB, uses Roam's own Blueprint UI, and removes every style and element when disabled.
+
+## Install
+
+1. In Roam, open **Roam Depot** from the left sidebar.
+2. Search for **Roam Power Themes** and click **Install**.
+3. Click the theme button in the top bar (next to search) to pick a theme.
+
+## Using it
+
+### Switch appearance
+
+![Auto, Light and Dark from the top bar](docs/media/gifs/appearance.gif)
+
+The first top-bar button cycles **Auto → Light → Dark**. The second opens a menu with recent themes, the gallery, customization and import/export. All of it is also in the command palette (`Power Themes: …`).
+
+### Browse and preview themes
+
+![Theme gallery with live preview](docs/media/gifs/gallery.gif)
+
+### Make a theme yours
+
+![Customize colors and typography](docs/media/gifs/customize.gif)
+
+Everything you change is layered over the current theme, so switching themes keeps your tweaks. Colors come in light/dark pairs; you can also type your own, e.g. `#0b5cd5 / #82b4ff`. A warning appears if a color would be hard to read.
+
+### Format text without remembering syntax
+
+![Formatting toolbar](docs/media/gifs/format-toolbar.gif)
+
+Select text while editing a block and the toolbar appears: **bold**, *italic*, ~~strike~~, highlight, `code`, text color, background, size, weight, font, underline and clear. Styles are stored as ordinary Roam markup:
+
+```
+^^consistent steps^^#[[rpt:c=violet;b=yellow;w=7;s=lg;]]
+```
+
+The tag is hidden and styles the highlight right before it. Without the extension your text simply shows as a highlight followed by a tag — nothing is lost.
+
+### Modules
+
+![Optional modules](docs/media/gifs/modules.gif)
+
+### Using Roam Studio too?
+
+![Power Themes pauses while Roam Studio is active](docs/media/gifs/roam-studio.gif)
+
+Two theme extensions styling Roam at once produce a mix neither intended. While Roam Studio runs, Power Themes removes its own theme (keeping its UI) and shows a banner: keep Roam Studio, or switch to Power Themes, which pauses Roam Studio through Roam Depot. Roam Studio's own settings are never touched, and you can turn it back on from the same banner.
+
+### Import / export
+
+Export your theme, appearance, customizations and modules as JSON (copy to clipboard) and import them in another graph. The import shows how many settings will change before you apply it.
+
+## Themes
+
+### Kortex series (3)
+
+<details open><summary><b>Kortex</b> — Quiet monochrome with crisp hierarchy. No color, just structure.</summary>
+
+![Kortex light and dark](docs/media/themes/kortex.webp)
+
+</details>
+
+<details><summary><b>Kortex Mono</b> — Kortex's monochrome structure set entirely in a monospace face.</summary>
+
+![Kortex Mono light and dark](docs/media/themes/kortex-mono.webp)
+
+</details>
+
+<details><summary><b>Kortex Ocean</b> — Kortex's restraint with a single ocean-blue accent.</summary>
+
+![Kortex Ocean light and dark](docs/media/themes/kortex-ocean.webp)
+
+</details>
 
 
-## Support This Project
-If this extension has been helpful to you, please consider making a donation to support our work. Your contribution helps us continue to develop and maintain the extension for the community.
-PayPal donation link: https://www.paypal.com/paypalme/codingmonkey
+### Originals (4)
+
+<details><summary><b>Paper</b> — Warm paper with a faint grain and a bookish serif.</summary>
+
+![Paper light and dark](docs/media/themes/paper.webp)
+
+</details>
+
+<details open><summary><b>Glass</b> — Frosted glass panels over a soft aurora glow.</summary>
+
+![Glass light and dark](docs/media/themes/glass.webp)
+
+</details>
+
+<details><summary><b>Editorial</b> — Swiss-style typography: tight bold headlines, black, white and electric blue.</summary>
+
+![Editorial light and dark](docs/media/themes/editorial.webp)
+
+</details>
+
+<details><summary><b>High Contrast</b> — Maximum legibility (AAA): pure black and white, strong focus and underlined links.</summary>
+
+![High Contrast light and dark](docs/media/themes/high-contrast.webp)
+
+</details>
+
+
+### Chinese reading (2)
+
+<details open><summary><b>Xuan Paper</b> — Rice paper, ink and a cinnabar seal, set in LXGW WenKai for long Chinese reading. <sub>LXGW WenKai (SIL OFL)</sub></summary>
+
+![Xuan Paper light and dark](docs/media/themes/xuanzhi.webp)
+
+</details>
+
+<details><summary><b>Ink Wash</b> — Ink-wash grays and indigo in Noto Serif SC, quiet as a scholar's study. <sub>Noto Serif SC (SIL OFL)</sub></summary>
+
+![Ink Wash light and dark](docs/media/themes/moyun.webp)
+
+</details>
+
+
+### Editor palettes (6)
+
+<details><summary><b>Nord</b> — Arctic, north-bluish calm: Polar Night by dark, Snow Storm by day. <sub>Nord by Arctic Ice Studio (MIT)</sub></summary>
+
+![Nord light and dark](docs/media/themes/nord.webp)
+
+</details>
+
+<details open><summary><b>Tokyo Night</b> — Neon-lit Tokyo after dark; Tokyo Day for daylight. <sub>Tokyo Night by enkia (MIT)</sub></summary>
+
+![Tokyo Night light and dark](docs/media/themes/tokyo-night.webp)
+
+</details>
+
+<details><summary><b>Rosé Pine</b> — All natural pine, faux fur and a bit of soho vibes. Dawn by day. <sub>Rosé Pine (MIT)</sub></summary>
+
+![Rosé Pine light and dark](docs/media/themes/rose-pine.webp)
+
+</details>
+
+<details><summary><b>One</b> — Atom's One Dark and One Light, the classic editor pair. <sub>One Dark / One Light from Atom (MIT)</sub></summary>
+
+![One light and dark](docs/media/themes/one.webp)
+
+</details>
+
+<details><summary><b>Kanagawa</b> — Inspired by The Great Wave off Kanagawa: wave by night, lotus by day. <sub>Kanagawa by rebelot (MIT)</sub></summary>
+
+![Kanagawa light and dark](docs/media/themes/kanagawa.webp)
+
+</details>
+
+<details><summary><b>GitHub</b> — Familiar GitHub Primer colors, light and dark default. <sub>GitHub Primer primitives (MIT)</sub></summary>
+
+![GitHub light and dark](docs/media/themes/github.webp)
+
+</details>
+
+
+### Classics, reimagined (18)
+
+<details><summary><b>Bear Gotham</b> — Deep teal night with a calm jade accent, and a warm paper day.</summary>
+
+![Bear Gotham light and dark](docs/media/themes/bear-gotham.webp)
+
+</details>
+
+<details><summary><b>Bear Panic</b> — Charcoal night with a hot-pink pulse; blush-white day.</summary>
+
+![Bear Panic light and dark](docs/media/themes/bear-panic.webp)
+
+</details>
+
+<details><summary><b>Bubblegum</b> — Candy pink and mint, playful but still easy to read.</summary>
+
+![Bubblegum light and dark](docs/media/themes/bubblegum.webp)
+
+</details>
+
+<details><summary><b>Caesar</b> — Imperial crimson and gold with Roman capitals for headings.</summary>
+
+![Caesar light and dark](docs/media/themes/caesar.webp)
+
+</details>
+
+<details><summary><b>Darkage</b> — Parchment and candlelight amber, like a scriptorium at night.</summary>
+
+![Darkage light and dark](docs/media/themes/darkage.webp)
+
+</details>
+
+<details open><summary><b>Dracula</b> — The beloved Dracula palette, with its official Alucard light variant. <sub>Dracula color scheme (MIT), draculatheme.com</sub></summary>
+
+![Dracula light and dark](docs/media/themes/dracula.webp)
+
+</details>
+
+<details><summary><b>Float</b> — Airy sky blue and lots of white space.</summary>
+
+![Float light and dark](docs/media/themes/float.webp)
+
+</details>
+
+<details><summary><b>Gambler</b> — Card-table green felt and gold chips.</summary>
+
+![Gambler light and dark](docs/media/themes/gambler.webp)
+
+</details>
+
+<details><summary><b>Hipster</b> — Retro mustard, teal and geometric type.</summary>
+
+![Hipster light and dark](docs/media/themes/hipster.webp)
+
+</details>
+
+<details><summary><b>Leyendecker</b> — Golden-age illustration: cream paper, navy ink and terracotta. Dark side is Leyendarker.</summary>
+
+![Leyendecker light and dark](docs/media/themes/leyendecker.webp)
+
+</details>
+
+<details><summary><b>Lilac</b> — Soft lavender light and a velvet plum night.</summary>
+
+![Lilac light and dark](docs/media/themes/lilac.webp)
+
+</details>
+
+<details><summary><b>Magazine</b> — Glossy editorial: big serif headlines and a red masthead accent.</summary>
+
+![Magazine light and dark](docs/media/themes/magazine.webp)
+
+</details>
+
+<details><summary><b>Mermaid</b> — Sea glass teal with a hint of pearl violet.</summary>
+
+![Mermaid light and dark](docs/media/themes/mermaid.webp)
+
+</details>
+
+<details><summary><b>Night Owlish</b> — Night Owl's deep-ocean blues for late sessions, Light Owl by day. <sub>Night Owl by Sarah Drasner (MIT)</sub></summary>
+
+![Night Owlish light and dark](docs/media/themes/night-owlish.webp)
+
+</details>
+
+<details><summary><b>Railscast</b> — The Railscasts palette: warm charcoal, copper and gold. <sub>Railscasts color scheme by Ryan Bates</sub></summary>
+
+![Railscast light and dark](docs/media/themes/railscast.webp)
+
+</details>
+
+<details><summary><b>Railscast Purple</b> — Railscast's warm charcoal with a lavender accent. <sub>Railscasts color scheme by Ryan Bates</sub></summary>
+
+![Railscast Purple light and dark](docs/media/themes/railscast-purple.webp)
+
+</details>
+
+<details><summary><b>Tokiwa</b> — Japanese evergreen (常磐色) on washi, with a bengara red accent.</summary>
+
+![Tokiwa light and dark](docs/media/themes/tokiwa.webp)
+
+</details>
+
+<details><summary><b>Zenithdecker</b> — Leyendecker's modern sibling: cool blues, copper and elegant serifs.</summary>
+
+![Zenithdecker light and dark](docs/media/themes/zenithdecker.webp)
+
+</details>
+
+
+## For power users
+
+Power Themes exposes a small scripting API for `roam/js`, SmartBlocks and automations:
+
+```js
+window.roamPowerThemes.themes();               // [{ id, name, category }, …]
+window.roamPowerThemes.select("nord");         // true if the theme exists
+window.roamPowerThemes.setAppearance("dark");  // "auto" | "light" | "dark"
+window.roamPowerThemes.current();              // { theme, appearance, scheme, active }
+```
+
+## Upgrading from v2
+
+Your v2 theme and light/dark choice are picked up automatically the first time v3 runs (nothing is written until you change something). v2's per-variable tweaks are not carried over; use the new Customize panel instead.
+
+## Privacy
+
+Power Themes runs entirely in your browser. A few themes and font options load web fonts from Google Fonts or jsDelivr, only while that theme or font is selected.
+
+## Development
+
+```bash
+npm ci
+npm run check        # typecheck, lint, 1,100+ tests, production build
+node scripts/dev-server.mjs
+```
+
+Then in Roam's developer console: `roamAlphaAPI.depot.developer.install({ url: "http://127.0.0.1:8765" })`.
+
+Architecture notes live in [`docs/adr`](docs/adr) and the v3 plan in [`docs/superpowers/plans`](docs/superpowers/plans).
+
+## Credits
+
+Palettes from open-source projects are credited next to each theme: Dracula, Night Owl, Nord, Tokyo Night, Rosé Pine, One Dark/Light, Kanagawa, GitHub Primer and Railscasts. Fonts: LXGW WenKai and Noto Serif SC (SIL OFL), Literata, Inter Tight, Playfair Display, Source Serif 4, Cinzel, Cormorant Garamond, Josefin Sans, Rubik and JetBrains Mono via Google Fonts. Ideas such as appearance modes and opt-in modules were inspired by the excellent [Roam Studio](https://github.com/rcvd/RoamStudio).
+
+## Support
+
+If Power Themes makes your notes nicer to live in, consider [buying me a coffee via PayPal](https://www.paypal.com/paypalme/codingmonkey). Bugs and ideas are welcome in [Issues](https://github.com/dragonforce2010/roam-power-themes/issues).
+
+MIT License

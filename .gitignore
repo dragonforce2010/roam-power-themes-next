@@ -5,3 +5,4 @@ extension.js.LICENSE.txt
 .DS_Store
 .serena/
 coverage/
+release-assets/

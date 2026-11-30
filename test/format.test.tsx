@@ -1,5 +1,5 @@
 import { act } from "react";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { formatCss } from "../src/format/format-css";
 import { applyEdit, applyStyle, clearStyle, decodeStyle, encodeStyle, findTokens, STYLE_VALUES, toggleMarker, type Edit } from "../src/format/syntax";
 import extension from "../src/index";
@@ -70,6 +70,9 @@ describe("format css", () => {
     const css = formatCss();
     expect(css).toContain('.rm-page-ref--tag[data-tag^="rpt:"] { display: none !important; }');
     for (const [key, values] of Object.entries(STYLE_VALUES)) for (const value of values) expect(css).toContain(`[data-tag^="rpt:${key}=${value};"]`);
+    // must outrank base.css ":root.rpt-on .rm-highlight" regardless of slot order (seen in Roam)
+    expect(css).toContain(":root .rm-highlight:has(+ ");
+    expect(css).not.toMatch(/(^|\n)\.rm-highlight/);
   });
 });
 
@@ -84,6 +87,7 @@ describe("toolbar", () => {
     act(() => extension.onload(fakeRoam(initial).args));
     const textarea = document.createElement("textarea");
     textarea.className = "rm-block-input";
+    textarea.id = "block-input-test-uid";
     textarea.value = value;
     document.body.appendChild(textarea);
     textarea.focus();
@@ -110,6 +114,35 @@ describe("toolbar", () => {
     expect(textarea.value).toBe("make ^^this^^#[[rpt:c=violet;s=xl;]] pop");
     act(() => button("Clear style").click());
     expect(textarea.value).toBe("make this pop");
+  });
+
+  it("keeps the selection when Roam collapses the caret after saving (seen in Roam)", () => {
+    vi.useFakeTimers();
+    try {
+      const textarea = editing("make this pop", 5, 9);
+      act(() => button("Text color").click());
+      act(() => button("violet").click());
+      const end = "make ^^this^^#[[rpt:c=violet;]]".length;
+      textarea.setSelectionRange(end, end); // what Roam does ~300ms after the edit
+      act(() => void document.dispatchEvent(new Event("selectionchange")));
+      expect([textarea.selectionStart, textarea.selectionEnd]).toEqual([7, 11]);
+      // Roam then replaces the editor element with a fresh one (same id) and collapses again
+      const fresh = document.createElement("textarea");
+      fresh.className = "rm-block-input";
+      fresh.id = textarea.id;
+      fresh.value = textarea.value;
+      textarea.replaceWith(fresh);
+      fresh.focus();
+      fresh.setSelectionRange(end, end);
+      act(() => void document.dispatchEvent(new Event("selectionchange")));
+      expect([fresh.selectionStart, fresh.selectionEnd]).toEqual([7, 11]);
+      act(() => void vi.advanceTimersByTime(2000));
+      fresh.setSelectionRange(2, 2); // a later caret move by the user is respected
+      act(() => void document.dispatchEvent(new Event("selectionchange")));
+      expect(fresh.selectionStart).toBe(2);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("stays hidden without a selection or when switched off", () => {
