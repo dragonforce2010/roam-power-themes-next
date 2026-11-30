@@ -14,7 +14,11 @@ export class SettingsStore {
   private readonly pending = new Map<string, unknown>();
   private readonly listeners = new Set<Listener>();
 
-  constructor(private readonly api: ExtensionAPI) {}
+  /** `fallbacks` replace defaults for settings never stored (v2 migration). */
+  constructor(
+    private readonly api: ExtensionAPI,
+    private readonly fallbacks: { [N in SettingName]?: SettingValue<N> } = {},
+  ) {}
 
   /** The stored value under any key, `null` when nothing is stored. */
   raw(key: string): unknown {
@@ -28,7 +32,9 @@ export class SettingsStore {
   get<N extends SettingName>(name: N): SettingValue<N> {
     const setting = SETTINGS[name];
     const value = this.raw(setting.key);
-    return setting.isValid(value) ? value : setting.defaultValue;
+    if (setting.isValid(value)) return value;
+    const fallback = this.fallbacks[name];
+    return fallback !== undefined && setting.isValid(fallback) ? fallback : setting.defaultValue;
   }
 
   set<N extends SettingName>(name: N, value: SettingValue<N> | null): void {

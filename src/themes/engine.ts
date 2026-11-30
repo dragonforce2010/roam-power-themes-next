@@ -6,7 +6,9 @@
 import type { AppearanceController } from "../core/appearance";
 import type { SettingsStore } from "../core/settings-store";
 import { removeSlot, setSlot } from "../core/style-slots";
+import { MODULES } from "../modules";
 import { overrideFontUrls, overridesCss } from "../settings/customize";
+import { moduleKey } from "../settings/schema";
 import baseCss from "./base.css";
 import { fontsCss, themeCss } from "./compile";
 import { themeOrDefault } from "./registry";
@@ -57,6 +59,7 @@ export class ThemeEngine {
     setSlot("base", baseCss);
     setSlot("theme", themeCss(theme));
     setSlot("overrides", overridesCss(get));
+    for (const module of MODULES) setSlot(`module-${module.id}`, get(moduleKey(module.id)) === true ? module.css : "");
     root.dataset.rptTheme = theme.id;
     root.classList.add(CLASS_ON);
     this.appearance.setActive(true);
@@ -67,6 +70,7 @@ export class ThemeEngine {
     root.classList.remove(CLASS_ON);
     delete root.dataset.rptTheme;
     for (const slot of THEME_SLOTS) removeSlot(slot);
+    for (const module of MODULES) removeSlot(`module-${module.id}`);
     this.appearance.setActive(false);
   }
 }

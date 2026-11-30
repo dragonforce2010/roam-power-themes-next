@@ -1,7 +1,7 @@
 import { Button, HTMLSelect, Switch } from "@blueprintjs/core";
 import React from "react";
 import { selectTheme } from "../actions";
-import { LANGUAGES, moduleKey, type Language } from "../settings/schema";
+import { LANGUAGES, type Language } from "../settings/schema";
 import { THEMES } from "../themes/registry";
 import { AppearancePicker } from "./AppearancePicker";
 import { CoexistenceBanner } from "./CoexistenceBanner";
@@ -12,7 +12,7 @@ const LANGUAGE_LABEL: Record<Language, string> = { en: "English", zh: "简体中
 
 /** The extension's tab in Roam Depot settings. */
 export const SettingsPanel = () => {
-  const { store, engine, ui, modules } = useLive();
+  const { store, engine, ui } = useLive();
   const { t, zh } = useStrings();
   return (
     <div className="rpt-ui rpt-settings">
@@ -48,22 +48,6 @@ export const SettingsPanel = () => {
         </div>
       </div>
       <CustomizeBody banner={false} />
-      {modules.length > 0 && (
-        <section className="rpt-group" data-group="modules">
-          <header className="rpt-group-header">
-            <strong>{t.modules}</strong>
-          </header>
-          <p className="rpt-muted">{t.modulesHint}</p>
-          {modules.map((module) => (
-            <Switch
-              key={module.id}
-              checked={store.raw(moduleKey(module.id)) === true}
-              label={zh ? `${module.labelZh} — ${module.descriptionZh}` : `${module.label} — ${module.description}`}
-              onChange={(event) => store.setRaw(moduleKey(module.id), event.target.checked ? true : null)}
-            />
-          ))}
-        </section>
-      )}
       <Button small icon="exchange" text={t.importExport} onClick={() => ui.show("transfer")} />
     </div>
   );

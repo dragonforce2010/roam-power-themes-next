@@ -1,4 +1,4 @@
-import { Button, Callout, Classes, Collapse, Dialog, HTMLSelect, InputGroup } from "@blueprintjs/core";
+import { Button, Callout, Classes, Collapse, Dialog, HTMLSelect, InputGroup, Switch } from "@blueprintjs/core";
 import React, { useState } from "react";
 import {
   CUSTOM_ITEMS,
@@ -10,7 +10,7 @@ import {
   type ColorPair,
   type CustomGroup,
 } from "../settings/customize";
-import { customKey } from "../settings/schema";
+import { customKey, moduleKey } from "../settings/schema";
 import { isHex } from "../themes/contrast";
 import { CoexistenceBanner } from "./CoexistenceBanner";
 import { useLive, useStrings } from "./context";
@@ -102,12 +102,40 @@ const Group = ({ group }: { group: CustomGroup }) => {
   );
 };
 
+const ModulesGroup = () => {
+  const { store, modules } = useLive();
+  const { t, zh } = useStrings();
+  const [open, setOpen] = useState(false);
+  const count = modules.filter((module) => store.raw(moduleKey(module.id)) === true).length;
+  return (
+    <section className="rpt-group" data-group="modules">
+      <header className="rpt-group-header">
+        <Button minimal icon={open ? "chevron-down" : "chevron-right"} text={t.modules} onClick={() => setOpen(!open)} />
+        {count > 0 && <span className="rpt-count">{count} {t.changed}</span>}
+      </header>
+      <Collapse isOpen={open}>
+        <p className="rpt-muted">{t.modulesHint}</p>
+        {modules.map((module) => (
+          <div key={module.id} data-module={module.id}>
+            <Switch
+              checked={store.raw(moduleKey(module.id)) === true}
+              label={zh ? `${module.labelZh} — ${module.descriptionZh}` : `${module.label} — ${module.description}`}
+              onChange={(event) => store.setRaw(moduleKey(module.id), event.target.checked ? true : null)}
+            />
+          </div>
+        ))}
+      </Collapse>
+    </section>
+  );
+};
+
 export const CustomizeBody = ({ banner = true }: { banner?: boolean }) => (
   <div className="rpt-customize">
     {banner && <CoexistenceBanner />}
     {GROUPS.map((group) => (
       <Group key={group} group={group} />
     ))}
+    <ModulesGroup />
   </div>
 );
 
