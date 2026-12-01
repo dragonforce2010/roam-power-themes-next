@@ -30,8 +30,12 @@ function currentTarget(): Target | null {
   return { textarea: active, start, end, top: box.top + caret.top, left: Math.min(box.left + caret.left, window.innerWidth - 420) };
 }
 
+/** Until this time, a selection that vanishes is Roam re-creating the editor after our edit, not the user leaving. */
+let settleUntil = 0;
+
 /** Replaces text through the editor so Roam sees a normal edit (with undo). */
 export function commitEdit(textarea: HTMLTextAreaElement, edit: Edit): void {
+  settleUntil = Date.now() + KEEP_SELECTION_MS;
   const expected = applyEdit(textarea.value, edit);
   textarea.focus();
   textarea.setSelectionRange(edit.from, edit.to);
@@ -93,8 +97,15 @@ export const FormatToolbar = () => {
 
   useEffect(() => {
     if (!enabled) return;
+    let retry: number | undefined;
     const update = () => {
       const next = currentTarget();
+      window.clearTimeout(retry);
+      if (!next && Date.now() < settleUntil) {
+        // Keep the toolbar and its open panel through Roam's editor swap; decide once it settled.
+        retry = window.setTimeout(update, settleUntil - Date.now() + 20);
+        return;
+      }
       setTarget(next);
       if (!next) setPanel(null);
     };
@@ -102,6 +113,7 @@ export const FormatToolbar = () => {
     events.forEach((name) => document.addEventListener(name, update));
     window.addEventListener("scroll", update, true);
     return () => {
+      window.clearTimeout(retry);
       events.forEach((name) => document.removeEventListener(name, update));
       window.removeEventListener("scroll", update, true);
     };
@@ -112,8 +124,12 @@ export const FormatToolbar = () => {
   const style: StyleMap = tokenAt(textarea.value, target.start, target.end)?.style ?? {};
 
   const run = (makeEdit: (text: string, start: number, end: number) => Edit | null) => {
-    const edit = makeEdit(textarea.value, textarea.selectionStart, textarea.selectionEnd);
-    if (edit) commitEdit(textarea, edit);
+    // Roam may have swapped in a fresh editor (same id) since the toolbar last saw one.
+    const fresh = textarea.isConnected || !textarea.id ? textarea : document.getElementById(textarea.id);
+    const editor = fresh instanceof HTMLTextAreaElement ? fresh : textarea;
+    const [start, end] = editor === textarea ? [editor.selectionStart, editor.selectionEnd] : [target.start, target.end];
+    const edit = makeEdit(editor.value, start, end);
+    if (edit) commitEdit(editor, edit);
     setTarget(currentTarget());
   };
   const setStyle = (key: StyleKey, value: string | null) => run((text, start, end) => applyStyle(text, start, end, { [key]: style[key] === value ? null : value }));

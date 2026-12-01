@@ -145,11 +145,42 @@ describe("toolbar", () => {
     }
   });
 
+  it("keeps an open panel when Roam re-creates the editor late, and edits the new editor (seen in Roam)", () => {
+    vi.useFakeTimers();
+    try {
+      const textarea = editing("make this pop", 5, 9);
+      act(() => button("Text color").click());
+      act(() => button("red").click());
+      act(() => button("Background").click()); // the user opens the next panel right away
+      const end = "make ^^this^^#[[rpt:c=red;]]".length;
+      // ~1s later Roam swaps in a fresh editor: for a moment nothing is focused
+      const fresh = document.createElement("textarea");
+      fresh.className = "rm-block-input";
+      fresh.id = textarea.id;
+      fresh.value = textarea.value;
+      textarea.remove();
+      act(() => void document.dispatchEvent(new Event("selectionchange")));
+      document.body.appendChild(fresh);
+      fresh.focus();
+      fresh.setSelectionRange(end, end);
+      act(() => void document.dispatchEvent(new Event("selectionchange")));
+      expect(button("yellow")).not.toBeNull();
+      act(() => button("yellow").click());
+      expect(fresh.value).toBe("make ^^this^^#[[rpt:c=red;b=yellow;]] pop");
+      act(() => void vi.advanceTimersByTime(2000));
+      fresh.blur(); // leaving the block later still hides the toolbar
+      act(() => void document.dispatchEvent(new Event("selectionchange")));
+      expect(document.querySelector('[role="toolbar"]')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("stays hidden without a selection or when switched off", () => {
     editing("nothing selected", 3, 3);
     expect(document.querySelector('[role="toolbar"]')).toBeNull();
     act(() => extension.onunload());
-    editing("make this bold", 5, 9, { "rpt3-format-toolbar": false });
+    editing("make this bold", 5, 9, { "rpt-format-toolbar": false });
     expect(document.querySelector('[role="toolbar"]')).toBeNull();
   });
 
