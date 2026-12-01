@@ -54,6 +54,7 @@ export function commitEdit(textarea: HTMLTextAreaElement, edit: Edit): void {
 }
 
 const KEEP_SELECTION_MS = 1500;
+let stopKeepingSelection = () => {};
 
 /**
  * After an edit Roam saves the block and, a few hundred milliseconds later, puts the
@@ -74,12 +75,16 @@ function keepSelection(textarea: HTMLTextAreaElement, expected: string, edit: Ed
       document.dispatchEvent(new Event("selectionchange"));
     }
   };
+  stopKeepingSelection();
   document.addEventListener("selectionchange", restore);
   const timers = [120, 400, 800, 1200].map((delay) => window.setTimeout(restore, delay));
-  window.setTimeout(() => {
+  const stop = () => {
     document.removeEventListener("selectionchange", restore);
     timers.forEach((timer) => window.clearTimeout(timer));
-  }, KEEP_SELECTION_MS);
+    window.clearTimeout(end);
+  };
+  const end = window.setTimeout(stop, KEEP_SELECTION_MS);
+  stopKeepingSelection = stop;
 }
 
 type Panel = "c" | "b" | "s" | "w" | "f" | null;
@@ -114,6 +119,7 @@ export const FormatToolbar = () => {
     window.addEventListener("scroll", update, true);
     return () => {
       window.clearTimeout(retry);
+      stopKeepingSelection();
       events.forEach((name) => document.removeEventListener(name, update));
       window.removeEventListener("scroll", update, true);
     };
