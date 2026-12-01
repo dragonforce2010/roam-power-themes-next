@@ -101,17 +101,18 @@
 }
 .rpt-fmt-row { display: flex; align-items: center; gap: 2px; flex-wrap: wrap; max-width: 420px; }
 .rpt-fmt-panel { border-top: 1px solid var(--rpt-ui-border); padding-top: 4px; }
-.rpt-fmt-btn, .rpt-fmt-opt {
-  border: none; background: transparent; color: inherit; cursor: pointer;
+/* Scoped under .rpt-fmt: Roam's `.bp3-dark button { color: var(--dark-bg) }` would otherwise paint the labels in the background color. */
+.rpt-fmt .rpt-fmt-btn, .rpt-fmt .rpt-fmt-opt {
+  border: none; background: transparent; color: var(--rpt-ui-text); cursor: pointer;
   min-width: 28px; height: 28px; padding: 0 6px; border-radius: 6px; font: inherit;
   display: inline-flex; align-items: center; justify-content: center;
 }
-.rpt-fmt-btn:hover, .rpt-fmt-opt:hover, .rpt-fmt-btn--open { background: color-mix(in srgb, var(--rpt-ui-accent) 14%, transparent); }
-.rpt-fmt-btn--on, .rpt-fmt-opt--on { color: var(--rpt-ui-accent); box-shadow: inset 0 0 0 1.5px var(--rpt-ui-accent); }
+.rpt-fmt .rpt-fmt-btn:hover, .rpt-fmt .rpt-fmt-opt:hover, .rpt-fmt .rpt-fmt-btn--open { background: color-mix(in srgb, var(--rpt-ui-accent) 14%, transparent); }
+.rpt-fmt .rpt-fmt-btn--on, .rpt-fmt .rpt-fmt-opt--on { color: var(--rpt-ui-accent); box-shadow: inset 0 0 0 1.5px var(--rpt-ui-accent); }
 .rpt-fmt-b { font-weight: 800; }
 .rpt-fmt-i { font-style: italic; font-family: Georgia, serif; }
 .rpt-fmt-s { text-decoration: line-through; }
-.rpt-fmt-h { background: #fff0a8; color: #111; }
+.rpt-fmt .rpt-fmt-h { background: #fff0a8; color: #111; }
 .rpt-fmt-a { text-decoration: underline 3px #e5484d; text-underline-offset: 2px; font-weight: 700; }
 .rpt-fmt-bg { background: #fff0a8; color: #111; padding: 0 3px; border-radius: 3px; font-weight: 700; }
 .rpt-fmt-sep { width: 1px; height: 18px; background: var(--rpt-ui-border); margin: 0 4px; }

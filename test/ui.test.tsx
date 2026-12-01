@@ -207,4 +207,10 @@ describe("ui stylesheet", () => {
     const css = (await import("../src/ui/ui.css")).default;
     expect(css).toMatch(/\.rm-settings \.rpt-ui[\s\S]*--rpt-ui-text: #e1e8ed/);
   });
+
+  it("keeps format toolbar labels readable in dark mode, above Roam's `.bp3-dark button` color (seen in Roam)", async () => {
+    const css = (await import("../src/ui/ui.css")).default;
+    expect(css).toMatch(/\.rpt-fmt \.rpt-fmt-btn, \.rpt-fmt \.rpt-fmt-opt \{[^}]*color: var\(--rpt-ui-text\)/);
+    expect(css).not.toMatch(/(^|\n)\.rpt-fmt-btn, \.rpt-fmt-opt \{/);
+  });
 });
