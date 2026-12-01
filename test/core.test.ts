@@ -86,7 +86,7 @@ describe("SettingsStore", () => {
   });
 
   it("falls back to the default for an invalid stored value", () => {
-    const store = new SettingsStore(fakeRoam({ "rpt3-appearance": "sepia" }).api);
+    const store = new SettingsStore(fakeRoam({ "rpt-appearance": "sepia" }).api);
     expect(store.get("appearance")).toBe("auto");
   });
 
@@ -94,10 +94,10 @@ describe("SettingsStore", () => {
     const roam = fakeRoam();
     const store = new SettingsStore(roam.api);
     store.set("appearance", "dark");
-    expect(roam.stored.has("rpt3-appearance")).toBe(false);
+    expect(roam.stored.has("rpt-appearance")).toBe(false);
     expect(store.get("appearance")).toBe("dark");
     await Promise.resolve();
-    expect(roam.stored.get("rpt3-appearance")).toBe("dark");
+    expect(roam.stored.get("rpt-appearance")).toBe("dark");
     expect(store.get("appearance")).toBe("dark");
   });
 
@@ -111,7 +111,7 @@ describe("SettingsStore", () => {
     store.set("theme", "dracula");
     off();
     store.set("theme", "nord");
-    expect(seen).toEqual(["rpt3-theme"]);
+    expect(seen).toEqual(["rpt-theme"]);
   });
 });
 

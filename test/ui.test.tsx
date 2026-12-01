@@ -70,13 +70,13 @@ describe("mounting", () => {
   });
 
   it("hides the top bar buttons when switched off", () => {
-    load({ "rpt3-topbar-button": false });
+    load({ "rpt-topbar-button": false });
     expect(one(".rpt-topbar")).toBeNull();
   });
 
   it("registers a settings tab", () => {
     load();
-    expect(roam.panels[0]?.tabTitle).toBe("Power Themes");
+    expect(roam.panels[0]?.tabTitle).toBe("Power Themes 2.0");
   });
 });
 
@@ -95,7 +95,7 @@ describe("gallery", () => {
 
   it("lists every theme and filters by search", () => {
     load();
-    run("Power Themes: Open theme gallery");
+    run("Power Themes 2.0: Open theme gallery");
     expect(cards()).toHaveLength(THEMES.length);
     typeInto(one('[role="dialog"] input') as HTMLInputElement, "dracula");
     expect(cards().map((card) => card.getAttribute("data-theme-id"))).toEqual(["dracula"]);
@@ -103,7 +103,7 @@ describe("gallery", () => {
 
   it("previews on hover, restores on leave, selects on click", () => {
     load();
-    run("Power Themes: Open theme gallery");
+    run("Power Themes 2.0: Open theme gallery");
     const card = one('[data-theme-id="lilac"]') as HTMLElement;
     act(() => void card.dispatchEvent(new MouseEvent("mouseover", { bubbles: true })));
     expect(document.documentElement.dataset.rptTheme).toBe("lilac");
@@ -116,7 +116,7 @@ describe("gallery", () => {
 
   it("drops the preview when the gallery closes", () => {
     load();
-    run("Power Themes: Open theme gallery");
+    run("Power Themes 2.0: Open theme gallery");
     const card = one('[data-theme-id="dracula"]') as HTMLElement;
     act(() => void card.dispatchEvent(new MouseEvent("mouseover", { bubbles: true })));
     click(one(".stub-close"));
@@ -125,7 +125,7 @@ describe("gallery", () => {
 
   it("stars a theme into favorites", () => {
     load();
-    run("Power Themes: Open theme gallery");
+    run("Power Themes 2.0: Open theme gallery");
     click(one('[data-theme-id="dracula"] .rpt-star'));
     click(all('[role="tablist"] button').find((button) => button.textContent === "Favorites"));
     expect(cards().map((card) => card.getAttribute("data-theme-id"))).toEqual(["dracula"]);
@@ -135,7 +135,7 @@ describe("gallery", () => {
 describe("customize", () => {
   it("applies a swatch and resets the group", () => {
     load();
-    run("Power Themes: Customize");
+    run("Power Themes 2.0: Customize");
     click(one('[data-custom="accent"] .rpt-swatch[title="green"]'));
     expect(one("#rpt-overrides")?.textContent).toContain("--rpt-accent: light-dark(#1a7f37, #6fdc8c)");
     expect(one('[data-group="colors"] .rpt-count')?.textContent).toContain("1");
@@ -145,7 +145,7 @@ describe("customize", () => {
 
   it("applies a typography choice", () => {
     load();
-    run("Power Themes: Customize");
+    run("Power Themes 2.0: Customize");
     click(one('[data-group="typography"] button'));
     choose(one('[data-custom="line-height"] select') as HTMLSelectElement, "loose");
     expect(one("#rpt-overrides")?.textContent).toContain("--rpt-line-height: 2;");
@@ -153,7 +153,7 @@ describe("customize", () => {
 
   it("accepts a custom hex pair", () => {
     load();
-    run("Power Themes: Customize");
+    run("Power Themes 2.0: Customize");
     const input = one('[data-custom="link"] input') as HTMLInputElement;
     typeInto(input, "#123456 / #abcdef");
     act(() => void input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })));
@@ -163,8 +163,8 @@ describe("customize", () => {
 
 describe("import / export", () => {
   it("exports the look and imports it back, resetting what the export omits", () => {
-    load({ "rpt3-theme": "dracula", "rpt3-custom-radius": "round" });
-    run("Power Themes: Import / export");
+    load({ "rpt-theme": "dracula", "rpt-custom-radius": "round" });
+    run("Power Themes 2.0: Import / export");
     const exported = JSON.parse((all('[role="dialog"] textarea')[0] as HTMLTextAreaElement).value) as { theme: string; custom: Record<string, unknown> };
     expect(exported.theme).toBe("dracula");
     expect(exported.custom.radius).toBe("round");
@@ -178,9 +178,9 @@ describe("import / export", () => {
 
   it("rejects text that is not an export", () => {
     load();
-    run("Power Themes: Import / export");
+    run("Power Themes 2.0: Import / export");
     typeInto(all('[role="dialog"] textarea')[1] as HTMLTextAreaElement, '{"hello":1}');
-    expect(one(".rpt-warning")?.textContent).toContain("not a Power Themes export");
+    expect(one(".rpt-warning")?.textContent).toContain("not a Power Themes 2.0 export");
   });
 });
 
@@ -196,8 +196,8 @@ describe("settings tab", () => {
   });
 
   it("switches the UI language", () => {
-    load({ "rpt3-language": "zh" });
-    run("Power Themes: Open theme gallery");
+    load({ "rpt-language": "zh" });
+    run("Power Themes 2.0: Open theme gallery");
     expect(all('[role="tablist"] button').map((button) => button.textContent)).toContain("收藏");
   });
 });

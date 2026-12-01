@@ -1,43 +1,48 @@
 import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { roamStudioInDom } from "../src/core/coexistence";
+import { legacyPowerThemesInDom, roamStudioInDom } from "../src/core/coexistence";
 import extension from "../src/index";
 import { fakeRoam, installMatchMedia, resetDom, type FakeRoam } from "./helpers";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const RS = "rcvd+RoamStudio";
+const LEGACY = "dragonforce2010+roam-power-themes";
 let roam: FakeRoam;
 let depot: { running: boolean; installed: boolean; disable: ReturnType<typeof vi.fn>; enable: ReturnType<typeof vi.fn> };
 
-function installDepot(running: boolean) {
+/** Installs a fake depot with one rival: Roam Studio (marks <html>) or the old Power Themes (marks <body>). */
+function installDepot(running: boolean, id = RS) {
+  const mark = (add: boolean) =>
+    id === RS ? document.documentElement.classList.toggle("rs-auto", add) : document.body.classList.toggle("dracula", add);
   depot = {
     running,
     installed: true,
     disable: vi.fn(async () => {
       depot.running = false;
-      document.documentElement.classList.remove("rs-auto");
+      mark(false);
     }),
     enable: vi.fn(async () => {
       depot.running = true;
-      document.documentElement.classList.add("rs-auto");
+      mark(true);
     }),
   };
+  const name = id === RS ? "Roam Studio" : "Roam Power Themes";
   window.roamAlphaAPI = {
     depot: {
       getInstalledExtensions: async (): Promise<Record<string, RoamExtensionInfo>> =>
-        depot.installed ? { [RS]: { id: RS, name: "Roam Studio", type: "marketplace", enabled: depot.running, running: depot.running } } : {},
+        depot.installed ? { [id]: { id, name, type: "marketplace", enabled: depot.running, running: depot.running } } : {},
       extension: { disable: depot.disable, enable: depot.enable },
     },
   };
-  if (running) document.documentElement.classList.add("rs-auto");
+  if (running) mark(true);
 }
 
 const flush = () => act(async () => void (await new Promise((resolve) => setTimeout(resolve, 0))));
 const on = () => document.documentElement.classList.contains("rpt-on");
 
 async function load(initial: Record<string, unknown> = {}) {
-  document.body.innerHTML = '<div class="rm-topbar"><div class="rm-find-or-create-wrapper"></div></div>';
+  document.body.insertAdjacentHTML("beforeend", '<div class="rm-topbar"><div class="rm-find-or-create-wrapper"></div></div>');
   roam = fakeRoam(initial);
   act(() => extension.onload(roam.args));
   await flush();
@@ -65,6 +70,37 @@ describe("Roam Studio detection", () => {
   });
 });
 
+describe("old Roam Power Themes detection", () => {
+  it("recognises the theme class the old extension puts on <body>", () => {
+    expect(legacyPowerThemesInDom()).toBe(false);
+    document.body.classList.add("night-owlish");
+    expect(legacyPowerThemesInDom()).toBe(true);
+  });
+});
+
+describe("old Roam Power Themes", () => {
+  it("pauses for it, names it in the banner, and switches only after the click", async () => {
+    installDepot(true, LEGACY);
+    await load();
+    expect(on()).toBe(false);
+    act(() => roam.commands.get("Power Themes 2.0: Open theme gallery")?.());
+    expect(document.querySelector(".rpt-banner")?.textContent).toContain("Roam Power Themes is active");
+    expect(depot.disable).not.toHaveBeenCalled();
+    const use = [...document.querySelectorAll(".rpt-banner button")].find((b) => b.textContent === "Use Power Themes 2.0 (pause Roam Power Themes)") as HTMLElement;
+    act(() => use.click());
+    await flush();
+    expect(depot.disable).toHaveBeenCalledWith({ id: LEGACY });
+    expect(on()).toBe(true);
+  });
+
+  it("never removes the old extension's <body> class on unload", async () => {
+    installDepot(true, LEGACY);
+    await load();
+    act(() => extension.onunload());
+    expect(document.body.classList.contains("dracula")).toBe(true);
+  });
+});
+
 describe("coexistence", () => {
   it("applies the theme when Roam Studio is not running", async () => {
     installDepot(false);
@@ -74,7 +110,7 @@ describe("coexistence", () => {
 
   it("yields while Roam Studio runs: no theme, no appearance classes, UI kept", async () => {
     installDepot(true);
-    await load({ "rpt3-appearance": "dark" });
+    await load({ "rpt-appearance": "dark" });
     expect(on()).toBe(false);
     expect(document.documentElement.classList.contains("rpt-dark")).toBe(false);
     expect(document.documentElement.classList.contains("bp3-dark")).toBe(false);
@@ -85,7 +121,7 @@ describe("coexistence", () => {
   it("switches to Power Themes only after the user's click, through the depot API", async () => {
     installDepot(true);
     await load();
-    act(() => roam.commands.get("Power Themes: Open theme gallery")?.());
+    act(() => roam.commands.get("Power Themes 2.0: Open theme gallery")?.());
     expect(document.querySelector(".rpt-banner")?.textContent).toContain("Roam Studio is active");
     expect(depot.disable).not.toHaveBeenCalled();
     const use = [...document.querySelectorAll(".rpt-banner button")].find((b) => b.textContent?.startsWith("Use Power Themes")) as HTMLElement;
@@ -93,13 +129,13 @@ describe("coexistence", () => {
     await flush();
     expect(depot.disable).toHaveBeenCalledWith({ id: RS });
     expect(on()).toBe(true);
-    expect(roam.stored.get("rpt3-coexistence")).toBe("power-themes");
+    expect(roam.stored.get("rpt-coexistence")).toBe("power-themes");
   });
 
   it("offers to turn Roam Studio back on, and yields again when it runs", async () => {
     installDepot(false);
-    await load({ "rpt3-coexistence": "power-themes" });
-    act(() => roam.commands.get("Power Themes: Open theme gallery")?.());
+    await load({ "rpt-coexistence": "power-themes" });
+    act(() => roam.commands.get("Power Themes 2.0: Open theme gallery")?.());
     const restore = [...document.querySelectorAll(".rpt-banner button")].find((b) => b.textContent?.includes("Roam Studio back on")) as HTMLElement;
     act(() => restore.click());
     await flush();
@@ -124,7 +160,7 @@ describe("coexistence", () => {
   it("keeping Roam Studio quiets the prompt", async () => {
     installDepot(true);
     await load();
-    act(() => roam.commands.get("Power Themes: Open theme gallery")?.());
+    act(() => roam.commands.get("Power Themes 2.0: Open theme gallery")?.());
     const keep = [...document.querySelectorAll(".rpt-banner button")].find((b) => b.textContent === "Keep Roam Studio") as HTMLElement;
     act(() => keep.click());
     expect(document.querySelector(".rpt-banner")?.textContent).toContain("Paused");

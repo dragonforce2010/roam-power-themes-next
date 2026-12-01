@@ -1,16 +1,18 @@
-# Roam Power Themes
+# Roam Power Themes 2.0
 
 **Beautiful, readable light & dark themes for [Roam Research](https://roamresearch.com) — 33 theme families, a live-preview gallery, per-theme customization and a text formatting toolbar.**
 
-![Power Themes: the same page in Glass (light) and Tokyo Night (dark)](docs/media/hero.webp)
+> **A new extension.** Power Themes 2.0 is a ground-up rewrite published as its own Roam Depot extension. It does not share settings with the original *Roam Power Themes*, and if both are enabled it pauses itself and offers to switch the old one off.
+
+![Power Themes 2.0: the same page in Glass (light) and Tokyo Night (dark)](docs/media/hero.webp)
 
 **▶ Watch the 2-minute walkthrough on YouTube:** [https://youtu.be/sV7mGykEjhw](https://youtu.be/sV7mGykEjhw)
 
-[![Power Themes 3 walkthrough video](docs/media/video-thumbnail.webp)](https://youtu.be/sV7mGykEjhw)
+[![Power Themes 2.0 walkthrough video](docs/media/video-thumbnail.webp)](https://youtu.be/sV7mGykEjhw)
 
 [简体中文说明](README.zh-CN.md)
 
-## Why Power Themes
+## Why Power Themes 2.0
 
 - **33 theme families, 66 variants.** Every theme has a light and a dark side, and every text color is checked against its background for WCAG contrast (body text ≥ 4.5:1).
 - **Auto / Light / Dark in one click.** Auto follows your system; your choice is remembered.
@@ -18,14 +20,14 @@
 - **Customize any theme.** Accent, link, heading, tag and highlight colors in matching light/dark shades, fonts, text size, line height, page width and corners. Reset per group.
 - **Text formatting toolbar.** Select words while editing to set color, background, size, weight, font or underline — saved as plain Roam markup.
 - **Optional modules.** Focus mode, rainbow indent guides, heading accents, card references, comfortable tables, Chinese typography, reduce motion. Off by default, zero cost when off.
-- **Plays nicely with Roam Studio.** If Roam Studio is running, Power Themes pauses itself instead of mixing styles, and lets you switch with one click.
+- **Plays nicely with other theme extensions.** If Roam Studio or the original Roam Power Themes is running, Power Themes 2.0 pauses itself instead of mixing styles, and lets you switch with one click.
 - **English and 简体中文** interface.
 - **Light-weight and tidy.** ~100 KB, uses Roam's own Blueprint UI, and removes every style and element when disabled.
 
 ## Install
 
 1. In Roam, open **Roam Depot** from the left sidebar.
-2. Search for **Roam Power Themes** and click **Install**.
+2. Search for **Roam Power Themes 2.0** and click **Install**.
 3. Click the theme button in the top bar (next to search) to pick a theme.
 
 ## Using it
@@ -300,9 +302,9 @@ window.roamPowerThemes.setAppearance("dark");  // "auto" | "light" | "dark"
 window.roamPowerThemes.current();              // { theme, appearance, scheme, active }
 ```
 
-## Upgrading from v2
+## Coming from the original Roam Power Themes
 
-Your v2 theme and light/dark choice are picked up automatically the first time v3 runs (nothing is written until you change something). v2's per-variable tweaks are not carried over; use the new Customize panel instead.
+Power Themes 2.0 is a separate extension, so it starts with the default Kortex theme and does not read the old extension's settings. Install 2.0, pick a theme, then switch the old extension off in Roam Depot — 2.0 shows a banner that does it for you in one click. Many classic themes live on in 2.0, redesigned with matching light and dark sides.
 
 ## Privacy
 
@@ -320,7 +322,7 @@ Then in Roam's developer console: `roamAlphaAPI.depot.developer.install({ url: "
 
 End-to-end regression in a real (test) graph: edit `GRAPH` in [`scripts/e2e/roam-e2e.mjs`](scripts/e2e/roam-e2e.mjs) and run `ego-browser nodejs < scripts/e2e/roam-e2e.mjs` (13 checks).
 
-Architecture notes live in [`docs/adr`](docs/adr) and the v3 plan in [`docs/superpowers/plans`](docs/superpowers/plans).
+Architecture notes live in [`docs/adr`](docs/adr) and the design plan in [`docs/superpowers/plans`](docs/superpowers/plans).
 
 ## Credits
 
@@ -328,6 +330,6 @@ Palettes from open-source projects are credited next to each theme: Dracula, Nig
 
 ## Support
 
-If Power Themes makes your notes nicer to live in, consider [buying me a coffee via PayPal](https://www.paypal.com/paypalme/codingmonkey). Bugs and ideas are welcome in [Issues](https://github.com/dragonforce2010/roam-power-themes/issues).
+If Power Themes makes your notes nicer to live in, consider [buying me a coffee via PayPal](https://www.paypal.com/paypalme/codingmonkey). Bugs and ideas are welcome in [Issues](https://github.com/dragonforce2010/roam-power-themes-next/issues).
 
 MIT License

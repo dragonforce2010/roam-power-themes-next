@@ -2,6 +2,7 @@ import { Button, ButtonGroup, Menu, MenuDivider, MenuItem, Popover, Position } f
 import React from "react";
 import { selectTheme } from "../actions";
 import { NEXT_APPEARANCE } from "../core/appearance";
+import { fill } from "../core/i18n";
 import { APPEARANCES } from "../settings/schema";
 import { findTheme } from "../themes/registry";
 import { APPEARANCE_ICON } from "./AppearancePicker";
@@ -19,7 +20,7 @@ export const TopbarButton = () => {
 
   const menu = (
     <Menu className="rpt-ui">
-      {yielded && <MenuItem icon="pause" text={t.pausedBadge} onClick={() => ui.show("gallery")} />}
+      {yielded && <MenuItem icon="pause" text={fill(t.pausedBadge, { name: coexistence?.rivalName() ?? "" })} onClick={() => ui.show("gallery")} />}
       <MenuDivider title={t.appearance} />
       {APPEARANCES.map((mode) => (
         <MenuItem key={mode} icon={APPEARANCE_ICON[mode]} text={t[mode]} active={appearance === mode} label={mode === "auto" ? t.autoHint : undefined} onClick={() => store.set("appearance", mode)} />

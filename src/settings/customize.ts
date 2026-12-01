@@ -1,6 +1,6 @@
 /**
  * User customizations layered over any theme. Every item is stored under
- * `rpt3-custom-<id>`; an item that is not stored follows the theme, so switching
+ * `rpt-custom-<id>`; an item that is not stored follows the theme, so switching
  * themes keeps only what the user changed.
  */
 import { contrastRatio, isHex, readableOn } from "../themes/contrast";

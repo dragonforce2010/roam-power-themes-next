@@ -2,7 +2,7 @@
 import type { Language } from "../settings/schema";
 
 const EN = {
-  appName: "Power Themes",
+  appName: "Power Themes 2.0",
   appearance: "Appearance",
   auto: "Auto",
   light: "Light",
@@ -46,17 +46,17 @@ const EN = {
   exportHint: "Your theme, appearance, customizations and modules as JSON.",
   importHint: "Paste an export. Nothing changes until you apply.",
   importPreview: "settings will change",
-  importInvalid: "This is not a Power Themes export.",
+  importInvalid: "This is not a Power Themes 2.0 export.",
   importSkipped: "skipped",
   close: "Close",
   modules: "Modules",
   modulesHint: "Optional tweaks. A module that is off costs nothing.",
-  yieldTitle: "Roam Studio is active",
-  yieldBody: "Two theme extensions would mix their styles, so Power Themes is paused. Choose which one styles your graph.",
-  keepRoamStudio: "Keep Roam Studio",
-  usePowerThemes: "Use Power Themes (pause Roam Studio)",
-  restoreRoamStudio: "Turn Roam Studio back on",
-  pausedBadge: "Paused: Roam Studio is styling your graph",
+  yieldTitle: "{name} is active",
+  yieldBody: "Two theme extensions would mix their styles, so Power Themes 2.0 is paused. Choose which one styles your graph.",
+  keepRival: "Keep {name}",
+  usePowerThemes: "Use Power Themes 2.0 (pause {name})",
+  restoreRival: "Turn {name} back on",
+  pausedBadge: "Paused: {name} is styling your graph",
   settingsIntro: "Pick a theme, then fine-tune it. Every change applies at once.",
   formatToolbar: "Text formatting",
   showFormatToolbar: "Show the formatting toolbar when text is selected",
@@ -78,7 +78,7 @@ export type Strings = typeof EN;
 export type StringKey = keyof Strings;
 
 const ZH: Strings = {
-  appName: "Power Themes",
+  appName: "Power Themes 2.0",
   appearance: "外观",
   auto: "自动",
   light: "亮色",
@@ -122,17 +122,17 @@ const ZH: Strings = {
   exportHint: "把当前主题、外观、自定义和模块导出为 JSON。",
   importHint: "粘贴导出的内容，点应用之前不会有任何改动。",
   importPreview: "项设置将会改变",
-  importInvalid: "这不是 Power Themes 的导出内容。",
+  importInvalid: "这不是 Power Themes 2.0 的导出内容。",
   importSkipped: "项被跳过",
   close: "关闭",
   modules: "模块",
   modulesHint: "可选的增强。关闭的模块不会加载任何样式。",
-  yieldTitle: "Roam Studio 正在运行",
-  yieldBody: "两个主题插件同时生效会互相混合样式，所以 Power Themes 已暂停。请选择由谁来设置你的 graph 外观。",
-  keepRoamStudio: "保留 Roam Studio",
-  usePowerThemes: "使用 Power Themes（暂停 Roam Studio）",
-  restoreRoamStudio: "重新启用 Roam Studio",
-  pausedBadge: "已暂停：当前由 Roam Studio 负责外观",
+  yieldTitle: "{name} 正在运行",
+  yieldBody: "两个主题插件同时生效会互相混合样式，所以 Power Themes 2.0 已暂停。请选择由谁来设置你的 graph 外观。",
+  keepRival: "保留 {name}",
+  usePowerThemes: "使用 Power Themes 2.0（暂停 {name}）",
+  restoreRival: "重新启用 {name}",
+  pausedBadge: "已暂停：当前由 {name} 负责外观",
   settingsIntro: "先选一个主题，再按需微调。每项改动立即生效。",
   formatToolbar: "文字格式",
   showFormatToolbar: "选中文字时显示格式工具条",
@@ -157,4 +157,9 @@ export function resolveLanguage(setting: Language, navigatorLanguage = typeof na
 
 export function strings(language: "en" | "zh"): Strings {
   return language === "zh" ? ZH : EN;
+}
+
+/** Fills `{name}`-style placeholders. */
+export function fill(text: string, values: Record<string, string>): string {
+  return text.replace(/\{(\w+)\}/g, (match, key: string) => values[key] ?? match);
 }

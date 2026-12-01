@@ -1,12 +1,14 @@
-# Roam Power Themes
+# Roam Power Themes 2.0
 
 **为 [Roam Research](https://roamresearch.com) 打造的好看又好读的亮色/暗色主题：33 个主题系列、实时预览画廊、按主题自定义，以及文字格式工具条。**
+
+> **这是一个全新的插件。** Power Themes 2.0 是从头重写的版本，在 Roam Depot 中作为独立插件发布，不与原来的 *Roam Power Themes* 共享设置；两者同时启用时，2.0 会自动暂停并提示你一键关闭旧版。
 
 ![同一页面：琉璃（亮色）与东京之夜（暗色）](docs/media/hero.webp)
 
 **▶ 观看 2 分钟英文演示视频（YouTube）：** [https://youtu.be/sV7mGykEjhw](https://youtu.be/sV7mGykEjhw)
 
-[![Power Themes 3 演示视频](docs/media/video-thumbnail.webp)](https://youtu.be/sV7mGykEjhw)
+[![Power Themes 2.0 演示视频](docs/media/video-thumbnail.webp)](https://youtu.be/sV7mGykEjhw)
 
 [English README](README.md)
 
@@ -18,14 +20,14 @@
 - **任意主题都能自定义**：强调色、链接、标题、标签、高亮颜色（亮暗成对），以及字体、字号、行高、页面宽度、圆角；每组可一键重置。
 - **文字格式工具条**：编辑时选中文字即可设置颜色、背景、字号、粗细、字体、下划线，保存为普通的 Roam 标记。
 - **可选模块**：专注模式、彩虹缩进线、标题色条、卡片式引用、舒适表格、中文排版优化、减少动效。默认关闭，关闭时零开销。
-- **与 Roam Studio 和平共处**：检测到 Roam Studio 正在运行时自动暂停，不会混合样式，一键即可切换。
+- **与其他主题插件和平共处**：检测到 Roam Studio 或旧版 Roam Power Themes 正在运行时自动暂停，不会混合样式，一键即可切换。
 - **中英双语界面**（默认英文，可在设置中切换为简体中文）。
 - **轻量整洁**：约 100 KB，使用 Roam 自带的 Blueprint 界面，禁用后清理所有样式与元素。
 
 ## 安装
 
 1. 在 Roam 左侧栏打开 **Roam Depot**。
-2. 搜索 **Roam Power Themes** 并点击 **Install**。
+2. 搜索 **Roam Power Themes 2.0** 并点击 **Install**。
 3. 点击顶栏（搜索框旁）的主题按钮选择主题。
 
 ## 使用
@@ -300,9 +302,9 @@ window.roamPowerThemes.setAppearance("dark");  // "auto" | "light" | "dark"
 window.roamPowerThemes.current();              // { theme, appearance, scheme, active }
 ```
 
-## 从 v2 升级
+## 从旧版 Roam Power Themes 迁移
 
-首次运行 v3 时会自动沿用 v2 选择的主题和亮暗模式（在你修改之前不会写入任何设置）。v2 的逐变量微调不会迁移，请使用新的自定义面板。
+Power Themes 2.0 是独立的新插件，默认使用 Kortex 主题，不会读取旧版插件的设置。安装 2.0 并选好主题后，在 Roam Depot 中关闭旧版即可；2.0 显示的提示条也可以一键帮你关闭。许多经典主题在 2.0 中得到保留，并重新设计了配套的亮色和暗色版本。
 
 ## 隐私
 
@@ -320,7 +322,7 @@ node scripts/dev-server.mjs
 
 真实 graph 端到端回归：修改 [`scripts/e2e/roam-e2e.mjs`](scripts/e2e/roam-e2e.mjs) 里的 `GRAPH`（请用测试 graph），然后运行 `ego-browser nodejs < scripts/e2e/roam-e2e.mjs`（13 项检查）。
 
-架构决策见 [`docs/adr`](docs/adr)，v3 方案见 [`docs/superpowers/plans`](docs/superpowers/plans)。
+架构决策见 [`docs/adr`](docs/adr)，设计方案见 [`docs/superpowers/plans`](docs/superpowers/plans)。
 
 ## 致谢
 
@@ -328,6 +330,6 @@ node scripts/dev-server.mjs
 
 ## 支持
 
-如果 Power Themes 让你的笔记更舒服，欢迎通过 [PayPal 请我喝杯咖啡](https://www.paypal.com/paypalme/codingmonkey)。问题与建议请提交到 [Issues](https://github.com/dragonforce2010/roam-power-themes/issues)。
+如果 Power Themes 让你的笔记更舒服，欢迎通过 [PayPal 请我喝杯咖啡](https://www.paypal.com/paypalme/codingmonkey)。问题与建议请提交到 [Issues](https://github.com/dragonforce2010/roam-power-themes-next/issues)。
 
 MIT License

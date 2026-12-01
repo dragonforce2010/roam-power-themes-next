@@ -60,7 +60,7 @@ export function mountUi(services: Services, api: ExtensionAPI, lifecycle: Lifecy
   }
 
   api.settings.panel?.create({
-    tabTitle: "Power Themes",
-    settings: [{ id: "rpt3-panel", name: "", description: "", action: { type: "reactComponent", component: () => wrap(<SettingsPanel />) } }],
+    tabTitle: "Power Themes 2.0",
+    settings: [{ id: "rpt-panel", name: "", description: "", action: { type: "reactComponent", component: () => wrap(<SettingsPanel />) } }],
   });
 }

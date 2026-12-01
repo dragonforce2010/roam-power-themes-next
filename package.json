@@ -1,6 +1,6 @@
 {
-  "name": "roam-power-themes",
-  "version": "3.0.0-dev",
+  "name": "roam-power-themes-next",
+  "version": "1.0.0",
   "private": true,
   "description": "Beautiful, configurable light/dark themes for Roam Research",
   "license": "MIT",

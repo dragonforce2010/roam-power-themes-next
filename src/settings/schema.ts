@@ -1,5 +1,5 @@
 /**
- * The extension's settings. Keys use the `rpt3-` prefix so they never collide with
+ * The extension's settings. Keys use the `rpt-` prefix so they never collide with
  * the v2 keys (`currentThemeName`, `roam-power-theme-*`, `roam_default_theme`).
  * A missing or invalid stored value reads as the setting's default; nothing is
  * written on load.
@@ -10,22 +10,22 @@ export type Appearance = (typeof APPEARANCES)[number];
 export const LANGUAGES = ["en", "zh", "auto"] as const;
 export type Language = (typeof LANGUAGES)[number];
 
-export const COEXISTENCE_CHOICES = ["ask", "roam-studio", "power-themes"] as const;
+export const COEXISTENCE_CHOICES = ["ask", "rival", "power-themes"] as const;
 export type CoexistenceChoice = (typeof COEXISTENCE_CHOICES)[number];
 
 export const DEFAULT_THEME_ID = "kortex";
 
 export const KEYS = {
-  theme: "rpt3-theme",
-  appearance: "rpt3-appearance",
-  favorites: "rpt3-favorites",
-  recent: "rpt3-recent",
-  language: "rpt3-language",
-  coexistence: "rpt3-coexistence",
-  topbarButton: "rpt3-topbar-button",
-  formatToolbar: "rpt3-format-toolbar",
-  customPrefix: "rpt3-custom-",
-  modulePrefix: "rpt3-module-",
+  theme: "rpt-theme",
+  appearance: "rpt-appearance",
+  favorites: "rpt-favorites",
+  recent: "rpt-recent",
+  language: "rpt-language",
+  coexistence: "rpt-coexistence",
+  topbarButton: "rpt-topbar-button",
+  formatToolbar: "rpt-format-toolbar",
+  customPrefix: "rpt-custom-",
+  modulePrefix: "rpt-module-",
 } as const;
 
 type Validator<T> = (value: unknown) => value is T;
@@ -59,6 +59,6 @@ export const SETTINGS = {
 export type SettingName = keyof typeof SETTINGS;
 export type SettingValue<N extends SettingName> = (typeof SETTINGS)[N]["defaultValue"];
 
-/** Customization values (`rpt3-custom-<id>`) and module switches (`rpt3-module-<id>`). */
+/** Customization values (`rpt-custom-<id>`) and module switches (`rpt-module-<id>`). */
 export const customKey = (id: string) => `${KEYS.customPrefix}${id}`;
 export const moduleKey = (id: string) => `${KEYS.modulePrefix}${id}`;

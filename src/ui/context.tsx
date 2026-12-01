@@ -36,14 +36,14 @@ export class UiController {
 }
 
 export interface CoexistenceView {
-  /** True while Roam Studio is running and Power Themes is paused for it. */
+  /** True while another theme extension runs and Power Themes 2.0 is paused for it. */
   yielded: () => boolean;
-  roamStudioRunning: () => boolean;
-  roamStudioInstalled: () => boolean;
-  choice: () => "ask" | "roam-studio" | "power-themes";
+  rivalName: () => string | null;
+  rivalInstalled: () => boolean;
+  choice: () => "ask" | "rival" | "power-themes";
   usePowerThemes: () => Promise<void>;
-  keepRoamStudio: () => void;
-  restoreRoamStudio: () => Promise<void>;
+  keepRival: () => void;
+  restoreRival: () => Promise<void>;
   subscribe: (listener: () => void) => () => void;
 }
 

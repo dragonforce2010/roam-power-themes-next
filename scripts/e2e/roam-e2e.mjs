@@ -1,4 +1,4 @@
-// End-to-end regression for Roam Power Themes in a real Roam graph.
+// End-to-end regression for Roam Power Themes 2.0 in a real Roam graph.
 //
 // Runs inside ego-browser (https://github.com/…/ego-lite) against a signed-in TEST graph:
 //   1. node scripts/dev-server.mjs            (serves the built extension.js)
@@ -8,12 +8,13 @@
 //
 // Each check guards a bug found in Roam (see CHANGELOG): leftovers after disable,
 // double mounting on reload, lost light/dark choice, Roam's color-scheme override,
-// formatting selection collapse, and mixing styles with Roam Studio.
+// formatting selection collapse, and mixing styles with Roam Studio or the original extension.
 
 const GRAPH = "https://roamresearch.com/#/app/YOUR_TEST_GRAPH";
 const DEV_URL = "http://127.0.0.1:8765";
 const PROFILE = undefined; // e.g. "Profile 1" when the signed-in profile is not the default
 const ROAM_STUDIO = "rcvd+RoamStudio";
+const LEGACY = "dragonforce2010+roam-power-themes"; // the original extension
 
 const results = [];
 const check = (name, ok, detail = "") => results.push({ name, ok: Boolean(ok), detail });
@@ -117,7 +118,8 @@ for (const [opener, option] of [["Text color", "red"], ["Background", "yellow"],
 const value = await page.evaluate(() => document.querySelector("textarea.rm-block-input")?.value);
 check("formatting toolbar merges four styles", value === "Format ^^these words^^#[[rpt:c=red;b=yellow;w=7;s=lg;]] please", value);
 await page.mouse.click(5, 700);
-await wait(800);
+// Roam can take a second or two to leave the editor and render the block.
+await page.waitForFunction(() => [...document.querySelectorAll(".rm-highlight")].some((e) => e.textContent === "these words"), undefined, { timeout: 5000 }).catch(() => {});
 const styled = await page.evaluate(() => { const hl = [...document.querySelectorAll(".rm-highlight")].find((e) => e.textContent === "these words"); if (!hl) return null; const cs = getComputedStyle(hl); return { color: cs.color, weight: cs.fontWeight, tagHidden: getComputedStyle(hl.nextElementSibling).display === "none" }; });
 check("formatted text renders and hides its tag", styled?.weight === "700" && styled?.tagHidden, JSON.stringify(styled));
 
@@ -136,6 +138,29 @@ if (rs) {
   if (wasEnabled) await page.evaluate((id) => window.roamAlphaAPI.depot.extension.enable({ id }), ROAM_STUDIO);
 } else {
   check("Roam Studio coexistence (skipped: not installed)", true);
+}
+
+// 6b. the original Roam Power Themes (when installed): pause, then switch only on click
+const legacy = await page.evaluate(async (id) => (await window.roamAlphaAPI.depot.getInstalledExtensions())[id], LEGACY);
+if (legacy) {
+  const wasEnabled = legacy.enabled;
+  await page.evaluate((id) => window.roamAlphaAPI.depot.extension.enable({ id }), LEGACY);
+  await wait(4000);
+  const paused = await page.evaluate(() => window.roamPowerThemes.current().active);
+  check("pauses while the original Roam Power Themes runs", paused === false);
+  await page.evaluate(() => document.querySelector(".rpt-topbar .bp3-popover-wrapper button, .rpt-topbar .bp3-popover-target button").click());
+  await wait(400);
+  await page.evaluate(() => [...document.querySelectorAll(".bp3-menu-item")].find((e) => /Browse themes/.test(e.textContent))?.click());
+  await page.waitForSelector(".rpt-banner", { timeout: 8000 });
+  const title = await page.evaluate(() => document.querySelector(".rpt-banner")?.textContent ?? "");
+  await page.evaluate(() => [...document.querySelectorAll(".rpt-banner button")].find((b) => b.textContent?.startsWith("Use Power Themes 2.0"))?.click());
+  await wait(3000);
+  const after = await page.evaluate(async (id) => ({ active: window.roamPowerThemes.current().active, legacyRunning: (await window.roamAlphaAPI.depot.getInstalledExtensions())[id]?.running }), LEGACY);
+  check("banner names it and one click switches it off", title.includes("Roam Power Themes is active") && after.active && !after.legacyRunning, JSON.stringify({ title: title.slice(0, 60), ...after }));
+  await page.evaluate(() => document.querySelector(".bp3-dialog-close-button")?.click());
+  if (wasEnabled) await page.evaluate((id) => window.roamAlphaAPI.depot.extension.enable({ id }), LEGACY);
+} else {
+  check("original Roam Power Themes coexistence (skipped: not installed)", true);
 }
 
 // 7. disable leaves nothing behind; enabling again mounts once

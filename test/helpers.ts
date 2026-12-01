@@ -37,6 +37,7 @@ export function resetDom(): void {
   document.head.innerHTML = "";
   document.body.innerHTML = "";
   document.documentElement.className = "";
+  document.body.className = "";
 }
 
 /** jsdom has no matchMedia; install one with a controllable dark preference. */

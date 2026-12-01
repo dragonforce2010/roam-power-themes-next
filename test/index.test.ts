@@ -19,7 +19,7 @@ describe("extension lifecycle", () => {
   });
 
   it("leaves no classes, slots or commands after unload", () => {
-    const roam = fakeRoam({ "rpt3-appearance": "dark" });
+    const roam = fakeRoam({ "rpt-appearance": "dark" });
     extension.onload(roam.args);
     expect(document.documentElement.classList.contains("rpt-dark")).toBe(true);
     extension.onunload();
@@ -37,12 +37,12 @@ describe("extension lifecycle", () => {
   it("cycles appearance from the command palette", async () => {
     const roam = fakeRoam();
     extension.onload(roam.args);
-    roam.commands.get("Power Themes: Cycle appearance (Auto / Light / Dark)")?.();
+    roam.commands.get("Power Themes 2.0: Cycle appearance (Auto / Light / Dark)")?.();
     expect(document.documentElement.classList.contains("rpt-light")).toBe(true);
-    roam.commands.get("Power Themes: Cycle appearance (Auto / Light / Dark)")?.();
+    roam.commands.get("Power Themes 2.0: Cycle appearance (Auto / Light / Dark)")?.();
     expect(document.documentElement.classList.contains("rpt-dark")).toBe(true);
     await Promise.resolve();
-    expect(roam.stored.get("rpt3-appearance")).toBe("dark");
+    expect(roam.stored.get("rpt-appearance")).toBe("dark");
   });
 
   it("tolerates unload without load", () => {
@@ -67,21 +67,21 @@ describe("theme engine through the extension", () => {
   it("switches theme from the palette and records it as recent", async () => {
     const roam = fakeRoam();
     extension.onload(roam.args);
-    roam.commands.get("Power Themes: Next theme")?.();
+    roam.commands.get("Power Themes 2.0: Next theme")?.();
     expect(document.documentElement.dataset.rptTheme).not.toBe("kortex");
     await Promise.resolve();
-    expect(roam.stored.get("rpt3-recent")).toEqual([roam.stored.get("rpt3-theme")]);
+    expect(roam.stored.get("rpt-recent")).toEqual([roam.stored.get("rpt-theme")]);
   });
 
   it("loads theme fonts only for themes that need them", () => {
-    extension.onload(fakeRoam({ "rpt3-theme": "leyendecker" }).args);
+    extension.onload(fakeRoam({ "rpt-theme": "leyendecker" }).args);
     expect(document.getElementById("rpt-fonts")?.textContent).toContain("Playfair");
-    extension.onload(fakeRoam({ "rpt3-theme": "kortex" }).args);
+    extension.onload(fakeRoam({ "rpt-theme": "kortex" }).args);
     expect(document.getElementById("rpt-fonts")).toBeNull();
   });
 
   it("applies a stored customization and drops an invalid one", () => {
-    extension.onload(fakeRoam({ "rpt3-custom-accent": { light: "#ff0000", dark: "#00ff00" }, "rpt3-custom-font-size": "99" }).args);
+    extension.onload(fakeRoam({ "rpt-custom-accent": { light: "#ff0000", dark: "#00ff00" }, "rpt-custom-font-size": "99" }).args);
     const css = document.getElementById("rpt-overrides")?.textContent ?? "";
     expect(css).toContain("--rpt-accent: light-dark(#ff0000, #00ff00)");
     expect(css).toContain(":root.rpt-on.rpt-on[data-rpt-theme]");
@@ -89,7 +89,7 @@ describe("theme engine through the extension", () => {
   });
 
   it("removes every slot, class and data attribute on unload", () => {
-    extension.onload(fakeRoam({ "rpt3-theme": "leyendecker", "rpt3-custom-line-height": "loose" }).args);
+    extension.onload(fakeRoam({ "rpt-theme": "leyendecker", "rpt-custom-line-height": "loose" }).args);
     extension.onunload();
     expect(document.querySelectorAll("style")).toHaveLength(0);
     expect(document.documentElement.className).toBe("");
