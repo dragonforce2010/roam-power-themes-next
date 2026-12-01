@@ -4,6 +4,9 @@
 
 ![同一页面：琉璃（亮色）与东京之夜（暗色）](docs/media/hero.webp)
 
+**▶ 观看 2 分钟英文演示视频（YouTube）：** [https://youtu.be/sV7mGykEjhw](https://youtu.be/sV7mGykEjhw)
+
+[![Power Themes 3 演示视频](docs/media/video-thumbnail.webp)](https://youtu.be/sV7mGykEjhw)
 
 [English README](README.md)
 

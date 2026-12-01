@@ -4,6 +4,9 @@
 
 ![Power Themes: the same page in Glass (light) and Tokyo Night (dark)](docs/media/hero.webp)
 
+**▶ Watch the 2-minute walkthrough on YouTube:** [https://youtu.be/sV7mGykEjhw](https://youtu.be/sV7mGykEjhw)
+
+[![Power Themes 3 walkthrough video](docs/media/video-thumbnail.webp)](https://youtu.be/sV7mGykEjhw)
 
 [简体中文说明](README.zh-CN.md)
 
