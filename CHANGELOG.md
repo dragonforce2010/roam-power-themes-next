@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.1
+
+- Fixed: clearing or changing a style no longer breaks a plain `^^highlight^^` earlier in the same block.
+- **Remove unused style tags** now lists the pages, each with a sample of its style, and deletes them only after you confirm. A page that came back into use in the meantime is kept.
+- Fixed: a Roam Depot check still running while the extension unloads can no longer bring the theme back.
+- Fewer Roam Depot checks when other extensions change page classes or styles in quick succession.
+
 ## 1.0.0
 
 First release of Roam Power Themes 2.0, a ground-up rewrite of Roam Power Themes published as a new Roam Depot extension.

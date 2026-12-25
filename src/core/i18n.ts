@@ -72,6 +72,17 @@ const EN = {
   fmtFont: "Font",
   fmtUnderline: "Underline",
   fmtClear: "Clear style",
+  cancel: "Cancel",
+  cleanupTitle: "Remove unused style tags",
+  cleanupHint: "No block uses these style pages any more. Deleting them does not change any text.",
+  cleanupSample: "Sample",
+  cleanupNone: "No unused style tags. Nothing to clean up.",
+  cleanupDelete: "Delete {count} pages",
+  cleanupDeleteOne: "Delete 1 page",
+  cleanupDone: "Deleted {count} pages.",
+  cleanupDoneOne: "Deleted 1 page.",
+  cleanupFailed: "{count} pages could not be deleted. Please try again.",
+  cleanupFailedOne: "1 page could not be deleted. Please try again.",
 };
 
 export type Strings = typeof EN;
@@ -148,6 +159,17 @@ const ZH: Strings = {
   fmtFont: "字体",
   fmtUnderline: "下划线",
   fmtClear: "清除样式",
+  cancel: "取消",
+  cleanupTitle: "清理未使用的样式标签",
+  cleanupHint: "已经没有任何块在用这些样式页面，删除后不会改变任何文字。",
+  cleanupSample: "示例",
+  cleanupNone: "没有未使用的样式标签，无需清理。",
+  cleanupDelete: "删除 {count} 个页面",
+  cleanupDeleteOne: "删除 1 个页面",
+  cleanupDone: "已删除 {count} 个页面。",
+  cleanupDoneOne: "已删除 1 个页面。",
+  cleanupFailed: "有 {count} 个页面没能删除，请重试。",
+  cleanupFailedOne: "有 1 个页面没能删除，请重试。",
 };
 
 export function resolveLanguage(setting: Language, navigatorLanguage = typeof navigator === "undefined" ? "en" : navigator.language): "en" | "zh" {

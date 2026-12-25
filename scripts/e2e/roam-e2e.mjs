@@ -13,9 +13,12 @@
 const GRAPH = "https://roamresearch.com/#/app/YOUR_TEST_GRAPH";
 const DEV_URL = "http://127.0.0.1:8765";
 const PROFILE = undefined; // e.g. "Profile 1" when the signed-in profile is not the default
+const SHOTS = undefined; // e.g. an absolute directory, to save screenshots of the cleanup dialog
 const ROAM_STUDIO = "rcvd+RoamStudio";
 const LEGACY = "dragonforce2010+roam-power-themes"; // the original extension
 
+// The first frame can time out in a background browser window; one retry is enough.
+const shot = (name) => page.screenshot({ path: `${SHOTS}/${name}.png` }).catch(() => page.screenshot({ path: `${SHOTS}/${name}.png` }));
 const results = [];
 const check = (name, ok, detail = "") => results.push({ name, ok: Boolean(ok), detail });
 
@@ -122,6 +125,58 @@ await page.mouse.click(5, 700);
 await page.waitForFunction(() => [...document.querySelectorAll(".rm-highlight")].some((e) => e.textContent === "these words"), undefined, { timeout: 5000 }).catch(() => {});
 const styled = await page.evaluate(() => { const hl = [...document.querySelectorAll(".rm-highlight")].find((e) => e.textContent === "these words"); if (!hl) return null; const cs = getComputedStyle(hl); return { color: cs.color, weight: cs.fontWeight, tagHidden: getComputedStyle(hl.nextElementSibling).display === "none" }; });
 check("formatted text renders and hides its tag", styled?.weight === "700" && styled?.tagHidden, JSON.stringify(styled));
+
+// 5b. clearing a style leaves an earlier plain highlight in the block alone (roam-depot PR #1573)
+const mixedUid = await page.evaluate(async (uid) => {
+  const u = window.roamAlphaAPI.util.generateUID();
+  await window.roamAlphaAPI.createBlock({ location: { "parent-uid": uid, order: 1 }, block: { string: "^^important^^ and then ^^styled^^#[[rpt:c=green;]]", uid: u } });
+  return u;
+}, pageUid);
+const blockString = () => page.evaluate((u) => window.roamAlphaAPI.pull("[:block/string]", [":block/uid", u])?.[":block/string"], mixedUid);
+await page.waitForSelector(`[id$="${mixedUid}"].rm-block-text`, { timeout: 8000 });
+await page.click(`[id$="${mixedUid}"].rm-block-text`);
+await page.waitForSelector("textarea.rm-block-input", { timeout: 8000 });
+await page.evaluate(() => { const ta = document.querySelector("textarea.rm-block-input"); const s = ta.value.indexOf("styled"); ta.setSelectionRange(s, s + 6); document.dispatchEvent(new Event("selectionchange")); });
+await page.waitForSelector(".rpt-fmt", { timeout: 5000 });
+await page.click('.rpt-fmt [aria-label="Clear style"]');
+await wait(1200);
+await page.mouse.click(5, 700);
+await wait(800);
+const cleared = await blockString();
+check("clearing a style keeps an earlier highlight", cleared === "^^important^^ and then styled", cleared);
+
+// 5c. unused style tags: the formatting above left in-between pages; they are listed, and deleted only after confirming
+const unusedPages = () => page.evaluate(() => window.roamAlphaAPI.q('[:find [?t ...] :where [?p :node/title ?t] [(clojure.string/starts-with? ?t "rpt:")] (not [_ :block/refs ?p]) (not [?p :block/children _])]').sort());
+const openCleanup = async () => {
+  await page.keyboard.press("Meta+p");
+  await page.waitForSelector(".rm-command-palette input", { timeout: 5000 });
+  await page.keyboard.type("Remove unused style tags");
+  await wait(500);
+  await page.keyboard.press("Enter");
+  await page.waitForSelector(".rpt-dialog--cleanup", { timeout: 5000 });
+  await wait(500);
+};
+const clickCleanup = (pattern) => page.evaluate((p) => [...document.querySelectorAll(".rpt-dialog--cleanup .bp3-dialog-footer button")].find((b) => new RegExp(p).test(b.textContent))?.click(), pattern);
+const unusedBefore = await unusedPages();
+await openCleanup();
+const listed = await page.evaluate(() => [...document.querySelectorAll(".rpt-cleanup-title")].map((e) => e.textContent).sort());
+check("cleanup lists exactly the unused style pages", unusedBefore.length > 0 && JSON.stringify(listed) === JSON.stringify(unusedBefore), JSON.stringify({ listed, unusedBefore }));
+if (SHOTS) for (const mode of ["light", "dark"]) {
+  await page.evaluate((m) => window.roamPowerThemes.setAppearance(m), mode);
+  await wait(500);
+  await shot(`cleanup-${mode}`);
+}
+await clickCleanup("Cancel");
+await wait(500);
+check("cancelling the cleanup deletes nothing", JSON.stringify(await unusedPages()) === JSON.stringify(unusedBefore));
+await openCleanup();
+await clickCleanup("^Delete");
+await page.waitForFunction(() => /Deleted/.test(document.querySelector(".rpt-dialog--cleanup")?.textContent ?? ""), undefined, { timeout: 15000 }).catch(() => {});
+if (SHOTS) await shot("cleanup-done");
+const inUse = await page.evaluate(() => !!window.roamAlphaAPI.pull("[:db/id]", [":node/title", "rpt:c=red;b=yellow;w=7;s=lg;"]));
+check("confirming deletes the listed pages and keeps the ones in use", (await unusedPages()).length === 0 && inUse, JSON.stringify({ left: await unusedPages(), inUse }));
+await clickCleanup("Close");
+await wait(400);
 
 // 6. Roam Studio coexistence (when installed)
 const rs = await page.evaluate(async (id) => (await window.roamAlphaAPI.depot.getInstalledExtensions())[id], ROAM_STUDIO);

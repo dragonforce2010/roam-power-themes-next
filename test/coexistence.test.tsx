@@ -1,6 +1,7 @@
 import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { legacyPowerThemesInDom, roamStudioInDom } from "../src/core/coexistence";
+import { Coexistence, legacyPowerThemesInDom, roamStudioInDom } from "../src/core/coexistence";
+import { SettingsStore } from "../src/core/settings-store";
 import extension from "../src/index";
 import { fakeRoam, installMatchMedia, resetDom, type FakeRoam } from "./helpers";
 
@@ -148,13 +149,12 @@ describe("coexistence", () => {
     await load();
     expect(on()).toBe(false);
     depot.running = false;
+    // Within a burst of changes (here: right after loading) the next check runs at most RECHECK_MS later.
     act(() => document.documentElement.classList.remove("rs-auto"));
-    await flush();
-    expect(on()).toBe(true);
+    await act(() => vi.waitFor(() => expect(on()).toBe(true), { timeout: 1500 }));
     depot.running = true;
     act(() => document.documentElement.classList.add("rs-auto"));
-    await flush();
-    expect(on()).toBe(false);
+    await act(() => vi.waitFor(() => expect(on()).toBe(false), { timeout: 1500 }));
   });
 
   it("keeping Roam Studio quiets the prompt", async () => {
@@ -187,6 +187,65 @@ describe("stale marks", () => {
         await vi.advanceTimersByTimeAsync(5100);
       });
       expect(on()).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+// roam-depot PR #1573
+describe("depot checks", () => {
+  type Installed = Record<string, RoamExtensionInfo>;
+  const none: Installed = {};
+
+  function coexistence(getInstalledExtensions: () => Promise<Installed>, actions: { disable?: () => Promise<unknown>; enable?: () => Promise<unknown> } = {}) {
+    window.roamAlphaAPI = { depot: { getInstalledExtensions, extension: actions } };
+    const onChange = vi.fn();
+    const store = new SettingsStore(fakeRoam().api);
+    return { instance: new Coexistence(store, onChange), onChange, store };
+  }
+
+  it("ignores a check that finishes after unload", async () => {
+    document.documentElement.classList.add("rs-auto");
+    let answer: (value: Installed) => void = () => {};
+    const { instance, onChange } = coexistence(() => new Promise((resolve) => (answer = resolve)));
+    instance.start();
+    instance.stop();
+    answer(none); // "no rival runs" would have re-activated the theme
+    await flush();
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("does not re-activate the theme when unloaded while a switch is in flight", async () => {
+    document.documentElement.classList.add("rs-auto");
+    let disabled: () => void = () => {};
+    const { instance, onChange } = coexistence(async () => none, { disable: () => new Promise<void>((resolve) => (disabled = resolve)) });
+    instance.start();
+    const switching = instance.usePowerThemes();
+    instance.stop();
+    disabled();
+    await switching;
+    await flush();
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("coalesces a burst of class changes into a few checks", async () => {
+    vi.useFakeTimers();
+    try {
+      const get = vi.fn(async () => none);
+      const { instance } = coexistence(get);
+      instance.start();
+      await vi.advanceTimersByTimeAsync(0);
+      get.mockClear();
+      for (let i = 0; i < 50; i++) {
+        document.documentElement.classList.toggle("someone-elses-class");
+        await vi.advanceTimersByTimeAsync(10);
+      }
+      expect(vi.getTimerCount()).toBeLessThanOrEqual(2);
+      await vi.advanceTimersByTimeAsync(5000);
+      expect(get.mock.calls.length).toBeLessThanOrEqual(3); // was 150
+      expect(vi.getTimerCount()).toBe(0);
+      instance.stop();
     } finally {
       vi.useRealTimers();
     }

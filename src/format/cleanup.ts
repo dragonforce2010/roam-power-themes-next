@@ -2,7 +2,7 @@
  * Each style combination is a tag (`#[[rpt:c=red;]]`), and Roam creates a page for
  * every tag it saves, including the in-between combinations clicked through while
  * styling. This finds `rpt:` pages that no block references any more and removes
- * them. It only runs when the user asks for it.
+ * them, after the user has seen the list and confirmed (ui/Cleanup.tsx).
  */
 export interface RoamPagesApi {
   q: (query: string) => unknown;
@@ -26,8 +26,21 @@ export function unusedStylePages(api: RoamPagesApi): { uid: string; title: strin
     .map(([uid, title]) => ({ uid, title }));
 }
 
-export async function removeUnusedStylePages(api: RoamPagesApi): Promise<number> {
-  const pages = unusedStylePages(api);
-  for (const page of pages) await api.deletePage({ page: { uid: page.uid } });
-  return pages.length;
+export interface CleanupResult {
+  deleted: number;
+  failed: number;
+}
+
+/** Deletes the pages the user confirmed, skipping any that came into use since they were listed. */
+export async function removeStylePages(api: RoamPagesApi, confirmed: readonly string[]): Promise<CleanupResult> {
+  const result: CleanupResult = { deleted: 0, failed: 0 };
+  for (const { uid } of unusedStylePages(api).filter((page) => confirmed.includes(page.uid))) {
+    try {
+      await api.deletePage({ page: { uid } });
+      result.deleted++;
+    } catch {
+      result.failed++;
+    }
+  }
+  return result;
 }

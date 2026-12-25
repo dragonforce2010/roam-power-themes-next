@@ -60,7 +60,7 @@ Select text while editing a block and the toolbar appears: **bold**, *italic*, ~
 
 The tag is hidden and styles the highlight right before it. Without the extension your text simply shows as a highlight followed by a tag — nothing is lost.
 
-Roam creates a page for every tag, so trying several styles leaves a few empty `rpt:` pages behind. Run **Power Themes: Remove unused style tags** from the command palette to delete the ones no block uses.
+Roam creates a page for every tag, so trying several styles leaves a few empty `rpt:` pages behind. Run **Power Themes 2.0: Remove unused style tags** from the command palette to see the ones no block uses; they are deleted only after you confirm.
 
 ### Modules
 

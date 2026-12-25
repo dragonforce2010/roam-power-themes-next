@@ -21,7 +21,8 @@ export type StyleKey = keyof typeof STYLE_VALUES;
 export type StyleMap = Partial<Record<StyleKey, string>>;
 export const STYLE_KEYS = Object.keys(STYLE_VALUES) as StyleKey[];
 
-const TOKEN = /\^\^([\s\S]+?)\^\^#\[\[rpt:([a-z0-9=;]*)\]\]/g;
+// The text stops at the first `^^`, so an earlier plain highlight is never part of a token.
+const TOKEN = /\^\^((?:(?!\^\^)[\s\S])+?)\^\^#\[\[rpt:([a-z0-9=;]*)\]\]/g;
 
 export function isValidStyle(key: string, value: string): key is StyleKey {
   return key in STYLE_VALUES && (STYLE_VALUES[key as StyleKey] as readonly string[]).includes(value);

@@ -4,7 +4,7 @@ import { resolveLanguage, strings, type Strings } from "../core/i18n";
 import type { SettingsStore } from "../core/settings-store";
 import type { ThemeEngine } from "../themes/engine";
 
-export type DialogName = "gallery" | "customize" | "transfer";
+export type DialogName = "gallery" | "customize" | "transfer" | "cleanup";
 
 /** Which dialog is open; shared by the top bar, commands and the settings tab. */
 export class UiController {

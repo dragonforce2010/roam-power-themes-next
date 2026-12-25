@@ -37,12 +37,17 @@ export const RIVALS: readonly Rival[] = [
 ];
 
 const POLL_MS = 5000;
+const RECHECK_MS = 800;
+const SETTLED_MS = 2500;
 
 export class Coexistence implements CoexistenceView {
   private running: Rival | null = null;
   private installed: Rival[] = [];
   private observer: MutationObserver | null = null;
-  private timers: number[] = [];
+  private recheck: number | null = null;
+  private settled: number | null = null;
+  /** Set on unload, so a depot call still in flight cannot bring the theme back. */
+  private stopped = false;
   private poll: number | null = null;
   private readonly listeners = new Set<() => void>();
 
@@ -53,6 +58,7 @@ export class Coexistence implements CoexistenceView {
   ) {}
 
   start(): void {
+    this.stopped = false;
     this.running = this.rivals.find((rival) => rival.inDom()) ?? null;
     this.observer = new MutationObserver(() => this.refreshFromDom());
     this.observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
@@ -62,10 +68,12 @@ export class Coexistence implements CoexistenceView {
   }
 
   stop(): void {
+    this.stopped = true;
     this.observer?.disconnect();
     this.observer = null;
-    this.timers.forEach((timer) => window.clearTimeout(timer));
-    this.timers = [];
+    if (this.recheck !== null) window.clearTimeout(this.recheck);
+    if (this.settled !== null) window.clearTimeout(this.settled);
+    this.recheck = this.settled = null;
     if (this.poll !== null) window.clearInterval(this.poll);
     this.poll = null;
     this.listeners.clear();
@@ -91,6 +99,7 @@ export class Coexistence implements CoexistenceView {
   async usePowerThemes(): Promise<void> {
     const running = this.running ? [this.running] : [];
     for (const rival of running) await window.roamAlphaAPI?.depot?.extension?.disable?.({ id: rival.id });
+    if (this.stopped) return;
     this.store.set("coexistence", "power-themes");
     this.setRunning(null);
     await this.refreshFromDepot();
@@ -105,8 +114,10 @@ export class Coexistence implements CoexistenceView {
     const rival = this.installed[0];
     if (!rival) return;
     await window.roamAlphaAPI?.depot?.extension?.enable?.({ id: rival.id });
+    if (this.stopped) return;
     this.store.set("coexistence", null);
     await this.refreshFromDepot();
+    if (this.stopped) return;
     this.setRunning(rival);
   }
 
@@ -124,17 +135,33 @@ export class Coexistence implements CoexistenceView {
     if (window.roamAlphaAPI?.depot?.getInstalledExtensions) {
       // Roam updates `running` only after an extension finished (un)loading, and some
       // rivals leave their class behind when switched off, so check again shortly.
-      void this.refreshFromDepot();
-      this.timers.push(window.setTimeout(() => void this.refreshFromDepot(), 800), window.setTimeout(() => void this.refreshFromDepot(), 2500));
+      this.scheduleDepotChecks();
       return;
     }
     const inDom = this.inDom();
     if (inDom !== this.running) this.setRunning(inDom);
   }
 
+  /** One check now, at most one per RECHECK_MS while changes keep coming, and one after they settle. */
+  private scheduleDepotChecks(): void {
+    if (this.recheck === null) {
+      if (this.settled === null) void this.refreshFromDepot();
+      this.recheck = window.setTimeout(() => {
+        this.recheck = null;
+        void this.refreshFromDepot();
+      }, RECHECK_MS);
+    }
+    if (this.settled !== null) window.clearTimeout(this.settled);
+    this.settled = window.setTimeout(() => {
+      this.settled = null;
+      void this.refreshFromDepot();
+    }, SETTLED_MS);
+  }
+
   private async refreshFromDepot(): Promise<void> {
     try {
       const all = await window.roamAlphaAPI?.depot?.getInstalledExtensions?.();
+      if (this.stopped) return;
       if (!all) throw new Error("no depot");
       this.installed = this.rivals.filter((rival) => all[rival.id]);
       this.updatePoll();

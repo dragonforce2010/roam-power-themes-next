@@ -22,6 +22,19 @@ describe("style encoding", () => {
     expect(tokens[0]).toMatchObject({ text: "hi", style: { c: "red" }, start: 2 });
   });
 
+  // roam-depot PR #1573: the token pattern started at the first ^^ of the block and swallowed an earlier plain highlight.
+  it("leaves an earlier plain highlight alone when clearing or changing a later style", () => {
+    const text = "^^important^^ and then ^^styled^^#[[rpt:c=red;]]";
+    const at = text.indexOf("styled");
+    expect(findTokens(text).map((token) => token.text)).toEqual(["styled"]);
+    expect(edit(text, clearStyle(text, at, at + 6))).toBe("^^important^^ and then styled");
+    expect(edit(text, applyStyle(text, at, at + 6, { c: "blue" }))).toBe("^^important^^ and then ^^styled^^#[[rpt:c=blue;]]");
+  });
+
+  it("still finds multi-line tokens and tokens containing a single caret", () => {
+    expect(findTokens("^^a\nx^2^^#[[rpt:w=7;]]").map((token) => token.text)).toEqual(["a\nx^2"]);
+  });
+
   it("has a swatch for every color value", () => {
     expect(TEXT_SWATCHES.map((s) => s.name)).toEqual([...STYLE_VALUES.c]);
     expect(HIGHLIGHT_SWATCHES.map((s) => s.name)).toEqual([...STYLE_VALUES.b]);
@@ -193,19 +206,76 @@ describe("toolbar", () => {
 });
 
 describe("unused style tag cleanup", () => {
-  it("removes only unreferenced rpt: pages", async () => {
-    const { removeUnusedStylePages, unusedStylePages } = await import("../src/format/cleanup");
-    const deleted: string[] = [];
-    const api = {
+  const LABEL = "Power Themes 2.0: Remove unused style tags";
+  let pages: [string, string][];
+  let deleted: string[];
+  const button = (label: string) => [...document.querySelectorAll<HTMLElement>(".rpt-dialog--cleanup button")].find((b) => b.textContent === label);
+  const openDialog = () => {
+    const roam = fakeRoam({ "rpt-language": "en" });
+    act(() => extension.onload(roam.args));
+    act(() => roam.commands.get(LABEL)?.());
+  };
+  const click = (label: string) => act(async () => button(label)?.click());
+
+  beforeEach(() => {
+    resetDom();
+    installMatchMedia(false);
+    pages = [["u1", "rpt:c=red;"], ["u2", "rpt:c=red;b=yellow;"], ["x", "not-a-style-page"]];
+    deleted = [];
+    window.roamAlphaAPI = {
       q: (query: string) => {
         expect(query).toContain('starts-with? ?title "rpt:"');
         expect(query).toContain("(not [_ :block/refs ?p])");
-        return [["u1", "rpt:c=red;"], ["u2", "rpt:c=red;b=yellow;"], ["x", "not-a-style-page"]];
+        return pages;
       },
-      deletePage: async ({ page }: { page: { uid: string } }) => void deleted.push(page.uid),
+      deletePage: async ({ page }) => {
+        deleted.push(page.uid);
+        pages = pages.filter(([uid]) => uid !== page.uid);
+      },
     };
-    expect(unusedStylePages(api).map((p) => p.title)).toEqual(["rpt:c=red;", "rpt:c=red;b=yellow;"]);
-    expect(await removeUnusedStylePages(api)).toBe(2);
+  });
+  afterEach(() => {
+    act(() => extension.onunload());
+    delete window.roamAlphaAPI;
+  });
+
+  // roam-depot PR #1573: the command deleted pages without asking.
+  it("lists the pages first and deletes nothing until confirmed", async () => {
+    openDialog();
+    expect([...document.querySelectorAll(".rpt-cleanup-title")].map((e) => e.textContent)).toEqual(["rpt:c=red;", "rpt:c=red;b=yellow;"]);
+    expect(deleted).toEqual([]);
+    await click("Cancel");
+    expect(document.querySelector(".rpt-dialog--cleanup")).toBeNull();
+    expect(deleted).toEqual([]);
+  });
+
+  it("deletes the listed pages after confirmation", async () => {
+    openDialog();
+    await click("Delete 2 pages");
     expect(deleted).toEqual(["u1", "u2"]);
+    expect(document.querySelector(".rpt-dialog--cleanup")?.textContent).toContain("Deleted 2 pages");
+  });
+
+  it("keeps a listed page that came into use, and never deletes one that was not listed", async () => {
+    openDialog();
+    pages = [["u2", "rpt:c=red;b=yellow;"], ["u3", "rpt:w=7;"]];
+    await click("Delete 2 pages");
+    expect(deleted).toEqual(["u2"]);
+  });
+
+  it("says so when there is nothing to remove", () => {
+    pages = [];
+    openDialog();
+    expect(document.querySelector(".rpt-dialog--cleanup")?.textContent).toContain("No unused style tags");
+    expect(button("Close")).toBeDefined();
+  });
+
+  it("reports a failed deletion instead of claiming success", async () => {
+    window.roamAlphaAPI!.deletePage = async () => { throw new Error("offline"); };
+    openDialog();
+    await click("Delete 2 pages");
+    const text = document.querySelector(".rpt-dialog--cleanup")?.textContent;
+    expect(text).toContain("could not be deleted");
+    expect(text).not.toContain("Deleted 2 pages");
   });
 });

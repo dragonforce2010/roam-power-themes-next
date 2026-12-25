@@ -3,7 +3,6 @@
  */
 import { randomTheme, stepTheme } from "./actions";
 import { registerCommands } from "./commands";
-import { removeUnusedStylePages } from "./format/cleanup";
 import { formatCss } from "./format/format-css";
 import { AppearanceController, NEXT_APPEARANCE } from "./core/appearance";
 import { Coexistence } from "./core/coexistence";
@@ -19,7 +18,7 @@ import { UiController, type Services } from "./ui/context";
 import { mountUi } from "./ui/mount";
 import uiCss from "./ui/ui.css";
 
-export const VERSION = "1.0.0";
+export const VERSION = "1.0.1";
 
 function onload({ extensionAPI }: OnloadArgs) {
   const lifecycle = startInstance();
@@ -62,15 +61,7 @@ function onload({ extensionAPI }: OnloadArgs) {
     { label: "Power Themes 2.0: Next theme", run: () => stepTheme(store, 1) },
     { label: "Power Themes 2.0: Previous theme", run: () => stepTheme(store, -1) },
     { label: "Power Themes 2.0: Random theme", run: () => randomTheme(store) },
-    {
-      label: "Power Themes 2.0: Remove unused style tags",
-      run: () => {
-        const roam = window.roamAlphaAPI;
-        if (!roam?.q || !roam.deletePage) return;
-        const { q, deletePage } = roam;
-        void removeUnusedStylePages({ q, deletePage }).then((count) => console.info(`Power Themes 2.0: removed ${count} unused style tag page(s)`));
-      },
-    },
+    { label: "Power Themes 2.0: Remove unused style tags", run: () => ui.show("cleanup") },
     { label: "Power Themes 2.0: About", run: () => console.info(`Roam Power Themes 2.0 (${VERSION})`) },
   ]);
 }
