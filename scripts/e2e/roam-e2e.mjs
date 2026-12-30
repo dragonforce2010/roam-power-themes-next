@@ -109,6 +109,8 @@ await page.evaluate(() => document.querySelector(".bp3-dialog-close-button")?.cl
 await wait(400);
 
 // 5. formatting toolbar: several styles in a row keep the selection
+await page.evaluate((uid) => window.roamAlphaAPI.ui.mainWindow.openPage({ page: { uid } }), pageUid);
+await page.waitForFunction(() => document.querySelector(".roam-article .rm-title-display")?.textContent === "Power Themes E2E" && /Format these words please/.test(document.querySelector(".roam-article").textContent), undefined, { timeout: 10000 });
 await page.click("text=Format these words please");
 await page.waitForSelector("textarea.rm-block-input", { timeout: 8000 });
 await page.evaluate(() => { const ta = document.querySelector("textarea.rm-block-input"); const s = ta.value.indexOf("these words"); ta.setSelectionRange(s, s + 11); document.dispatchEvent(new Event("selectionchange")); });
@@ -144,6 +146,51 @@ await page.mouse.click(5, 700);
 await wait(800);
 const cleared = await blockString();
 check("clearing a style keeps an earlier highlight", cleared === "^^important^^ and then styled", cleared);
+
+// 5b2. styling across a highlight, the highlight button on styled text, and the caret after formatting (roam-depot PR #1573)
+const followUid = await page.evaluate(async (uid) => {
+  const u = window.roamAlphaAPI.util.generateUID();
+  await window.roamAlphaAPI.createBlock({ location: { "parent-uid": uid, order: 2 }, block: { string: "alpha ^^beta^^ gamma tail", uid: u } });
+  return u;
+}, pageUid);
+const followString = () => page.evaluate((u) => window.roamAlphaAPI.pull("[:block/string]", [":block/uid", u])?.[":block/string"], followUid);
+const editorValue = () => page.evaluate(() => document.querySelector("textarea.rm-block-input")?.value);
+const selectInEditor = (from, to) => page.evaluate(([a, b]) => { const ta = document.querySelector("textarea.rm-block-input"); ta.setSelectionRange(a, b); document.dispatchEvent(new Event("selectionchange")); }, [from, to]);
+await page.waitForSelector(`[id$="${followUid}"].rm-block-text`, { timeout: 8000 });
+await page.click(`[id$="${followUid}"].rm-block-text`);
+await page.waitForSelector("textarea.rm-block-input", { timeout: 8000 });
+await selectInEditor(0, 20);
+await page.waitForSelector(".rpt-fmt", { timeout: 5000 });
+await page.click('.rpt-fmt [aria-label="Text color"]');
+await page.click('.rpt-fmt .rpt-fmt-panel [aria-label="red"]');
+await wait(900);
+const across = await editorValue();
+check("styling across a highlight keeps the parts side by side", across === "^^alpha^^#[[rpt:c=red;]] ^^beta^^#[[rpt:c=red;b=yellow;]] ^^gamma^^#[[rpt:c=red;]] tail", across);
+if (SHOTS) for (const mode of ["light", "dark"]) {
+  await page.evaluate((m) => window.roamPowerThemes.setAppearance(m), mode);
+  await wait(500);
+  await shot(`format-toolbar-${mode}`);
+}
+await page.evaluate(() => window.roamPowerThemes.setAppearance("light"));
+await selectInEditor(2, 7);
+await page.waitForSelector(".rpt-fmt", { timeout: 5000 });
+await page.click('.rpt-fmt [aria-label="Highlight"]');
+await page.keyboard.press("Meta+ArrowRight"); // right after formatting: the caret must stay at the end
+await wait(100);
+await page.keyboard.type(" end");
+await wait(1600);
+const typed = await editorValue();
+check("the highlight button switches the background, and typing after moving the caret replaces nothing", typed === "^^alpha^^#[[rpt:c=red;b=yellow;]] ^^beta^^#[[rpt:c=red;b=yellow;]] ^^gamma^^#[[rpt:c=red;]] tail end", typed);
+await page.mouse.click(5, 700);
+await page.waitForFunction((u) => document.querySelectorAll(`[id$="${u}"].rm-block-text .rm-highlight`).length === 3, followUid, { timeout: 5000 }).catch(() => {});
+const parts = await page.evaluate((u) => [...document.querySelectorAll(`[id$="${u}"].rm-block-text .rm-highlight`)].map((e) => ({ text: e.textContent, color: getComputedStyle(e).color, filled: getComputedStyle(e).backgroundColor !== "rgba(0, 0, 0, 0)", tagHidden: getComputedStyle(e.nextElementSibling).display === "none" })), followUid);
+check("Roam renders the parts with one color, their own backgrounds and no visible tag", parts.length === 3 && new Set(parts.map((x) => x.color)).size === 1 && parts.map((x) => x.filled).join() === "true,true,false" && parts.every((x) => x.tagHidden), JSON.stringify({ parts, block: await followString() }));
+if (SHOTS) for (const mode of ["light", "dark"]) {
+  await page.evaluate((m) => window.roamPowerThemes.setAppearance(m), mode);
+  await wait(500);
+  await shot(`format-parts-${mode}`);
+}
+await page.evaluate(() => window.roamPowerThemes.setAppearance("light"));
 
 // 5c. unused style tags: the formatting above left in-between pages; they are listed, and deleted only after confirming
 const unusedPages = () => page.evaluate(() => window.roamAlphaAPI.q('[:find [?t ...] :where [?p :node/title ?t] [(clojure.string/starts-with? ?t "rpt:")] (not [_ :block/refs ?p]) (not [?p :block/children _])]').sort());

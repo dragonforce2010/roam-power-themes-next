@@ -54,13 +54,16 @@ export function commitEdit(textarea: HTMLTextAreaElement, edit: Edit): void {
 }
 
 const KEEP_SELECTION_MS = 1500;
+const USER_INPUT = ["keydown", "pointerdown"] as const;
+const MODIFIERS = ["Shift", "Control", "Alt", "Meta"];
 let stopKeepingSelection = () => {};
 
 /**
  * After an edit Roam saves the block and, a few hundred milliseconds later, puts the
  * caret back where its own bookkeeping says typing ended (the end of our insert).
  * For a short while, undo exactly that collapse so the next toolbar action applies
- * to the same words. Any other caret move by the user is left alone.
+ * to the same words. A key press or a click outside the toolbar ends this at once: from
+ * then on the caret is the user's, even if it lands on the same spot (the End key).
  */
 function keepSelection(textarea: HTMLTextAreaElement, expected: string, edit: Edit): void {
   const insertEnd = edit.from + edit.insert.length;
@@ -78,7 +81,15 @@ function keepSelection(textarea: HTMLTextAreaElement, expected: string, edit: Ed
   stopKeepingSelection();
   document.addEventListener("selectionchange", restore);
   const timers = [120, 400, 800, 1200].map((delay) => window.setTimeout(restore, delay));
+  const takeOver = (event: Event) => {
+    if (event instanceof KeyboardEvent ? MODIFIERS.includes(event.key) : event.target instanceof Element && event.target.closest(".rpt-fmt")) return;
+    settleUntil = 0;
+    stop();
+  };
+  // Capture on window: Roam's own handlers may stop the event before it bubbles.
+  for (const name of USER_INPUT) window.addEventListener(name, takeOver, true);
   const stop = () => {
+    for (const name of USER_INPUT) window.removeEventListener(name, takeOver, true);
     document.removeEventListener("selectionchange", restore);
     timers.forEach((timer) => window.clearTimeout(timer));
     window.clearTimeout(end);

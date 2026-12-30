@@ -308,7 +308,7 @@ Power Themes 2.0 是独立的新插件，默认使用 Kortex 主题，不会读�
 
 ## 隐私
 
-Power Themes 完全在浏览器中运行。少数主题和字体选项会在被选中时从 Google Fonts 或 jsDelivr 加载网络字体。
+Power Themes 完全在浏览器中运行。少数主题和字体选项会在使用时从 Google Fonts 或 jsDelivr 加载网络字体。预览也算使用：在主题库里把鼠标移到（或用 Tab 选到）这类主题上，同样会加载它的字体。
 
 ## 开发
 

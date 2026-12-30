@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.2
+
+- Fixed: moving the caret right after formatting, for example with End, was undone, and the next key replaced the text.
+- Fixed: the highlight button on styled text left its hidden style tag behind. It now turns the background of styled text on and off.
+- Fixed: styling text that overlaps a highlight produced nested, broken markup. Existing highlights now take the new style as a whole and keep their other styles; Clear works across several styled parts.
+- README: previewing a theme in the gallery also loads its web fonts.
+
 ## 1.0.1
 
 - Fixed: clearing or changing a style no longer breaks a plain `^^highlight^^` earlier in the same block.

@@ -18,7 +18,7 @@ import { UiController, type Services } from "./ui/context";
 import { mountUi } from "./ui/mount";
 import uiCss from "./ui/ui.css";
 
-export const VERSION = "1.0.1";
+export const VERSION = "1.0.2";
 
 function onload({ extensionAPI }: OnloadArgs) {
   const lifecycle = startInstance();

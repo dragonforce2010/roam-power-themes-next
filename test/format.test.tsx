@@ -78,6 +78,72 @@ describe("toggleMarker", () => {
   });
 });
 
+// roam-depot PR #1573, follow-up: H stripped the ^^ of a styled word but left its hidden tag behind.
+describe("highlight button on styled or highlighted text", () => {
+  const styled = "say ^^hello^^#[[rpt:c=red;]] world";
+  const h = (text: string, start: number, end: number) => edit(text, toggleMarker(text, start, end, "^^"));
+
+  it("turns the background of styled text on and off and never strands the tag", () => {
+    const on = toggleMarker(styled, 6, 11, "^^");
+    expect(edit(styled, on)).toBe("say ^^hello^^#[[rpt:c=red;b=yellow;]] world");
+    expect(h(edit(styled, on), on!.selectionStart, on!.selectionEnd)).toBe(styled);
+    expect(h("say ^^hello^^#[[rpt:b=blue;]] world", 6, 11)).toBe("say hello world");
+    expect(h(styled, 7, 9)).toBe("say ^^hello^^#[[rpt:c=red;b=yellow;]] world");
+  });
+
+  it("still toggles a plain highlight, also from a part of it", () => {
+    expect(h("say hello world", 4, 9)).toBe("say ^^hello^^ world");
+    expect(h("say ^^hello^^ world", 6, 11)).toBe("say hello world");
+    expect(h("say ^^hello^^ world", 4, 13)).toBe("say hello world");
+    expect(h("say ^^hello you^^ world", 12, 15)).toBe("say hello you world");
+  });
+
+  it("extends over the highlights it overlaps or touches instead of nesting them", () => {
+    expect(h("aa ^^bb^^ cc", 0, 12)).toBe("^^aa bb cc^^");
+    expect(h("^^a^^ b ^^c^^", 5, 8)).toBe("^^a b c^^");
+    expect(h("aa ^^bb^^#[[rpt:c=red;]] cc", 0, 27)).toBe("^^aa^^#[[rpt:b=yellow;]] ^^bb^^#[[rpt:c=red;b=yellow;]] ^^cc^^#[[rpt:b=yellow;]]");
+  });
+});
+
+// roam-depot PR #1573, follow-up: wrapping a selection that overlaps a highlight nested the markers.
+describe("styling text that overlaps a highlight", () => {
+  const red = (text: string, start: number, end: number) => applyStyle(text, start, end, { c: "red" });
+
+  it("styles a plain highlight as a whole and keeps it highlighted", () => {
+    const text = "say ^^hello you^^ world";
+    const expected = "say ^^hello you^^#[[rpt:c=red;b=yellow;]] world";
+    for (const [start, end] of [[6, 15], [4, 17], [12, 15]]) expect(edit(text, red(text, start, end))).toBe(expected);
+    expect(red(text, 12, 15)).toMatchObject({ selectionStart: 6, selectionEnd: 15 });
+    expect(edit(text, applyStyle(text, 6, 15, { b: "blue" }))).toBe("say ^^hello you^^#[[rpt:b=blue;]] world");
+  });
+
+  it("styles plain and highlighted parts side by side", () => {
+    const text = "aa ^^bb^^ cc ^^dd^^#[[rpt:w=7;]]";
+    const result = red(text, 1, 15);
+    expect(edit(text, result)).toBe("a^^a^^#[[rpt:c=red;]] ^^bb^^#[[rpt:c=red;b=yellow;]] ^^cc^^#[[rpt:c=red;]] ^^dd^^#[[rpt:c=red;w=7;]]");
+    const next = edit(text, result);
+    expect(next.slice(result!.selectionStart, result!.selectionStart + 1)).toBe("a");
+    expect(next.slice(result!.selectionEnd - 2, result!.selectionEnd)).toBe("dd");
+    // the kept selection still covers all parts for the next style, and for Clear
+    expect(findTokens(edit(next, applyStyle(next, result!.selectionStart, result!.selectionEnd, { u: "1" }))).map((t) => t.style.u)).toEqual(["1", "1", "1", "1"]);
+    expect(edit(next, clearStyle(next, result!.selectionStart, result!.selectionEnd))).toBe("aa bb cc dd");
+  });
+
+  it("never produces nested or unbalanced markers, wherever the selection starts and ends", () => {
+    const text = "ab ^^cd ef^^ gh^^ij^^#[[rpt:c=blue;]] kl";
+    const plain = "ab cd ef ghij kl";
+    for (let start = 0; start < text.length; start++)
+      for (let end = start + 1; end <= text.length; end++)
+        for (const change of [red(text, start, end), toggleMarker(text, start, end, "^^")]) {
+          if (!change) continue;
+          const next = edit(text, change);
+          const bare = next.replace(/#\[\[rpt:[a-z0-9=;]*\]\]/g, "").replace(/\^\^/g, "");
+          expect(bare, `${start}-${end}: ${next}`).toBe(plain);
+          expect(next.replace(/\^\^((?!\^\^).)+\^\^(#\[\[rpt:[a-z0-9=;]+\]\])?/g, ""), `${start}-${end}: ${next}`).not.toMatch(/\^\^|rpt:/);
+        }
+  });
+});
+
 describe("format css", () => {
   it("hides style tags and covers every value", () => {
     const css = formatCss();
@@ -156,6 +222,40 @@ describe("toolbar", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  // roam-depot PR #1573, follow-up: End within 1.5s of formatting was undone, and the next key replaced the text.
+  it.each([
+    ["a key press", (textarea: HTMLElement) => textarea.dispatchEvent(new KeyboardEvent("keydown", { key: "End", bubbles: true }))],
+    ["a click in the text", (textarea: HTMLElement) => textarea.dispatchEvent(new Event("pointerdown", { bubbles: true }))],
+  ])("leaves the caret where the user puts it with %s right after formatting", (_, act_) => {
+    vi.useFakeTimers();
+    try {
+      const textarea = editing("make this", 5, 9);
+      act(() => button("Text color").click());
+      act(() => button("violet").click());
+      const end = textarea.value.length;
+      act(() => void act_(textarea));
+      textarea.setSelectionRange(end, end);
+      act(() => void document.dispatchEvent(new Event("selectionchange")));
+      act(() => void vi.advanceTimersByTime(2000));
+      expect([textarea.selectionStart, textarea.selectionEnd]).toEqual([end, end]);
+      expect(document.querySelector('[role="toolbar"]')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("still keeps the selection while the user only holds a modifier or clicks the toolbar", () => {
+    const textarea = editing("make this pop", 5, 9);
+    act(() => button("Text color").click());
+    act(() => button("violet").click());
+    act(() => void textarea.dispatchEvent(new KeyboardEvent("keydown", { key: "Shift", bubbles: true })));
+    act(() => void button("Size").dispatchEvent(new Event("pointerdown", { bubbles: true })));
+    const end = "make ^^this^^#[[rpt:c=violet;]]".length;
+    textarea.setSelectionRange(end, end);
+    act(() => void document.dispatchEvent(new Event("selectionchange")));
+    expect([textarea.selectionStart, textarea.selectionEnd]).toEqual([7, 11]);
   });
 
   it("keeps an open panel when Roam re-creates the editor late, and edits the new editor (seen in Roam)", () => {

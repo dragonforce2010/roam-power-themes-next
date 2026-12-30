@@ -308,7 +308,7 @@ Power Themes 2.0 is a separate extension, so it starts with the default Kortex t
 
 ## Privacy
 
-Power Themes runs entirely in your browser. A few themes and font options load web fonts from Google Fonts or jsDelivr, only while that theme or font is selected.
+Power Themes runs entirely in your browser. A few themes and font options load web fonts from Google Fonts or jsDelivr, only while that theme or font is in use. Previewing counts: pointing at or tabbing to such a theme in the gallery loads its fonts too.
 
 ## Development
 
